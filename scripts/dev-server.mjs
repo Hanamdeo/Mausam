@@ -186,7 +186,7 @@ const server = createServer(async (req, res) => {
 
 server.once('listening', () => {
   const address = server.address();
-  console.log(`Aether is running at http://localhost:${address.port}`);
+  console.log(`Mausam is running at http://localhost:${address.port}`);
   const lan = getNetworkAddresses()[0];
   if (lan) {
     console.log(`Live demo (same Wi-Fi): http://${lan.address}:${address.port}`);
@@ -200,7 +200,7 @@ function listenOnAvailablePort(candidate, attempts = 0) {
       listenOnAvailablePort(candidate + 1, attempts + 1);
       return;
     }
-    console.error(`Could not start Aether's local server: ${error.message}`);
+    console.error(`Could not start Mausam's local server: ${error.message}`);
     process.exitCode = 1;
   });
   server.listen(candidate);

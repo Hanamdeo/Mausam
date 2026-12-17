@@ -3,7 +3,7 @@
 <html class="dark" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Aether — Smart Weather Dashboard</title>
+<title>Mausam — Smart Weather Dashboard</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script data-stitch-original-src="65a1e38ab447679b===../../tailwind.config.js" id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -350,7 +350,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </div>
 <div class="flex flex-col">
 <div class="flex items-center gap-gutter-sm">
-<span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Aether</span>
+<span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Mausam</span>
 <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm" id="location-label">LOCATING…</span>
 </div>
 <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
@@ -1254,7 +1254,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       function restoreStatusAfterBuild() {
-        statusText.textContent = window.__aetherLiveStatus || 'Build complete · 4 agents';
+        statusText.textContent = window.__mausamLiveStatus || 'Build complete · 4 agents';
       }
 
       function runAgenticBuild() {
@@ -1276,7 +1276,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           m.classList.remove('is-built', 'is-building');
           m.classList.add('is-pending');
         });
-        if (!window.__aetherLiveStatus) {
+        if (!window.__mausamLiveStatus) {
           statusText.textContent = 'Assembling dashboard · 4 agents active...';
         }
 
@@ -1334,4 +1334,4 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     })();
   </script>
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script type="module" src="app.js?v=8"></script></body></html>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script type="module" src="app.js?v=9"></script></body></html>

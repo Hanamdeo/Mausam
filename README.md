@@ -1,4 +1,4 @@
-# Aether Weather Dashboard (Mausam)
+# Mausam — Smart Weather Dashboard
 
 A responsive weather dashboard based on the **Dynamic Agentic Weather Dashboard** Stitch design. On startup it checks for a saved city in local storage, then detects your location via browser geolocation and local device Wi-Fi location (on Windows localhost) with IP and timezone fallbacks, and loads current conditions, hourly forecasts, and a seven-day outlook from Open-Meteo.
 

@@ -155,7 +155,7 @@ function setTemp(node, celsius) {
 }
 
 function setLiveStatus(text) {
-  window.__aetherLiveStatus = text;
+  window.__mausamLiveStatus = text;
   const status = $('#agent-status-text');
   if (status) status.textContent = text;
 }
@@ -169,7 +169,7 @@ function formatCoords(lat, lon) {
 function updateHeader(place) {
   const label = $('#location-label');
   if (label) label.textContent = `${place.name.toUpperCase()} · ${formatCoords(place.latitude, place.longitude)}`;
-  document.title = `Aether — ${place.name} Weather`;
+  document.title = `Mausam — ${place.name} Weather`;
 }
 
 function updateHero(place, data) {
@@ -469,7 +469,7 @@ function updateTelemetryStrip(data) {
 
 function updateRadarTelemetry(data, place) {
   const c = data.current;
-  window.__aetherTelemetry = {
+  window.__mausamTelemetry = {
     latitude: place.latitude,
     longitude: place.longitude,
     tempC: c.temperature_2m,
@@ -794,8 +794,8 @@ function updateCursorReadout() {
     sample = sampleGridAt(lat, lon, layerState.forecastIndex);
   } else if (layerState.grid && Number.isFinite(lat) && Number.isFinite(lon)) {
     sample = sampleGridAt(lat, lon, layerState.forecastIndex);
-  } else if (window.__aetherTelemetry) {
-    const t = window.__aetherTelemetry;
+  } else if (window.__mausamTelemetry) {
+    const t = window.__mausamTelemetry;
     sample = {
       tempC: t.tempC,
       apparentC: t.apparentC ?? t.tempC,
@@ -1695,7 +1695,7 @@ async function loadPlace(place, statusNote = '', priority = 5) {
 
     try {
       if (place.pinned) {
-        localStorage.setItem('aether-place', JSON.stringify(place));
+        localStorage.setItem('mausam-place', JSON.stringify(place));
       }
     } catch {
       // Ignore storage quota / privacy errors.
@@ -1863,7 +1863,8 @@ function locationErrorMessage(error) {
 
 function getPinnedPlace() {
   try {
-    const saved = JSON.parse(localStorage.getItem('aether-place') || 'null');
+    const raw = localStorage.getItem('mausam-place') || localStorage.getItem('aether-place') || 'null';
+    const saved = JSON.parse(raw);
     if (saved?.pinned === true && Number.isFinite(Number(saved.latitude)) && Number.isFinite(Number(saved.longitude))) {
       return { ...saved, latitude: Number(saved.latitude), longitude: Number(saved.longitude) };
     }
@@ -1896,6 +1897,7 @@ function setupLocation() {
 
   geo?.addEventListener('click', async () => {
     try {
+      localStorage.removeItem('mausam-place');
       localStorage.removeItem('aether-place');
     } catch {
       // Ignore storage errors.
@@ -2205,7 +2207,7 @@ function setupDemoQr() {
 
   downloadBtn?.addEventListener('click', () => {
     const link = document.createElement('a');
-    link.download = 'aether-live-demo-qr.png';
+    link.download = 'mausam-live-demo-qr.png';
     link.href = canvas.toDataURL('image/png');
     link.click();
   });
