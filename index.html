@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Aether — Smart Weather Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script data-stitch-original-src="65a1e38ab447679b===../../tailwind.config.js" id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#22D3EE',
+        'ultramarine': '#0053DB',
+        'light-primary': '#006877',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#22D3EE',
+        'light-on-primary-container': '#005763',
+        'light-secondary': '#0051D5',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#316BF3',
+        'light-on-secondary-container': '#FEFCFF',
+        'light-tertiary': '#835400',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFB13B',
+        'light-on-tertiary-container': '#6E4600',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#181C21',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#D7DAE1',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3FB',
+        'light-surface-container': '#EBEEF5',
+        'light-surface-container-high': '#E5E8F0',
+        'light-surface-container-highest': '#E0E2EA',
+        'light-on-surface': '#181C21',
+        'light-surface-variant': '#D7E5E9',
+        'light-on-surface-variant': '#3C494C',
+        'light-outline': '#6C797D',
+        'light-outline-variant': '#BBC9CD',
+        'light-inverse-surface': '#2D3136',
+        'light-inverse-on-surface': '#EEF1F8',
+        'light-inverse-primary': '#2FD9F4',
+        'dark-primary': '#8AEBFF',
+        'dark-on-primary': '#00363E',
+        'dark-primary-container': '#22D3EE',
+        'dark-on-primary-container': '#005763',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#002A78',
+        'dark-secondary-container': '#0053DB',
+        'dark-on-secondary-container': '#CDD7FF',
+        'dark-tertiary': '#FFD6A3',
+        'dark-on-tertiary': '#462B00',
+        'dark-tertiary-container': '#FFB13B',
+        'dark-on-tertiary-container': '#6E4600',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101419',
+        'dark-on-background': '#E0E2EA',
+        'dark-surface': '#101419',
+        'dark-surface-dim': '#101419',
+        'dark-surface-bright': '#36393F',
+        'dark-surface-container-lowest': '#0A0E13',
+        'dark-surface-container-low': '#181C21',
+        'dark-surface-container': '#1C2025',
+        'dark-surface-container-high': '#262A30',
+        'dark-surface-container-highest': '#31353B',
+        'dark-on-surface': '#E0E2EA',
+        'dark-surface-variant': '#3C494C',
+        'dark-on-surface-variant': '#BBC9CD',
+        'dark-outline': '#859397',
+        'dark-outline-variant': '#3C494C',
+        'dark-inverse-surface': '#E0E2EA',
+        'dark-inverse-on-surface': '#2D3136',
+        'dark-inverse-primary': '#006877',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+        'accordion-flex': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'accordion-flex': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'accordion-flex': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Accordion squeeze mechanics */
+    .accordion-track {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      height: 360px;
+    }
+    .accordion-slice {
+      position: relative;
+      flex: 1 1 0%;
+      min-width: 72px;
+      overflow: hidden;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: flex 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .accordion-track:hover .accordion-slice:not(:hover) {
+      flex: 0.72 1 0%;
+    }
+    .accordion-track:hover .accordion-slice:hover {
+      flex: 3.4 1 0%;
+    }
+    /* Default expanded state when not hovering track */
+    .accordion-track:not(:hover) .accordion-slice.is-active {
+      flex: 3.4 1 0%;
+    }
+    .accordion-track:not(:hover) .accordion-slice:not(.is-active) {
+      flex: 0.72 1 0%;
+    }
+
+    .accordion-slice .slice-details {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 260ms ease-out, transform 260ms ease-out;
+      pointer-events: none;
+    }
+    .accordion-track:hover .accordion-slice:hover .slice-details,
+    .accordion-track:not(:hover) .accordion-slice.is-active .slice-details {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .accordion-slice .slice-compact {
+      opacity: 1;
+      transition: opacity 180ms ease-out;
+    }
+    .accordion-track:hover .accordion-slice:hover .slice-compact,
+    .accordion-track:not(:hover) .accordion-slice.is-active .slice-compact {
+      opacity: 0;
+    }
+
+    /* Agentic cursor construction states */
+    .build-module {
+      transition: opacity 320ms cubic-bezier(0.2, 0, 0, 1), transform 320ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .build-module.is-pending {
+      opacity: 0.14;
+      transform: translateY(6px);
+      outline: 1.5px dashed #22D3EE;
+      outline-offset: 2px;
+    }
+    .build-module.is-building {
+      opacity: 0.85;
+      transform: translateY(0);
+      outline: 2px solid #22D3EE;
+      outline-offset: 2px;
+    }
+    .build-module.is-built {
+      opacity: 1;
+      transform: translateY(0);
+      outline: 2px solid transparent;
+    }
+
+    .agent-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      pointer-events: none;
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out;
+      will-change: transform, opacity;
+    }
+
+    @media (max-width: 768px) {
+      .accordion-track {
+        flex-direction: column;
+        height: 520px;
+      }
+      .accordion-slice {
+        min-width: 0;
+        min-height: 56px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .build-module, .accordion-slice, .agent-cursor {
+        transition: none !important;
+      }
+    }
+
+    /* Liquid Thermal Radar Reveal */
+    .radar-viewport {
+      position: relative;
+      overflow: hidden;
+      cursor: crosshair;
+      --mx: 50%;
+      --my: 50%;
+      --mr: 135px;
+    }
+    .thermal-reveal-layer {
+      position: absolute;
+      inset: 0;
+      -webkit-mask-image:
+        radial-gradient(circle var(--mr) at var(--mx) var(--my), #000 0%, #000 58%, rgba(0,0,0,0.45) 78%, transparent 100%),
+        radial-gradient(circle calc(var(--mr) * 0.65) at calc(var(--mx) + 22px) calc(var(--my) - 16px), #000 0%, transparent 100%),
+        radial-gradient(circle calc(var(--mr) * 0.55) at calc(var(--mx) - 24px) calc(var(--my) + 18px), #000 0%, transparent 100%);
+      mask-image:
+        radial-gradient(circle var(--mr) at var(--mx) var(--my), #000 0%, #000 58%, rgba(0,0,0,0.45) 78%, transparent 100%),
+        radial-gradient(circle calc(var(--mr) * 0.65) at calc(var(--mx) + 22px) calc(var(--my) - 16px), #000 0%, transparent 100%),
+        radial-gradient(circle calc(var(--mr) * 0.55) at calc(var(--mx) - 24px) calc(var(--my) + 18px), #000 0%, transparent 100%);
+      -webkit-mask-composite: source-over;
+      mask-composite: add;
+      transition: opacity 220ms ease-out;
+      pointer-events: none;
+    }
+    .radar-viewport.mode-full-thermal .thermal-reveal-layer {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  </style>
+<style>
+#location-form{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+#location-input{width:min(28vw,250px);min-width:120px;padding:10px 12px;border-radius:8px;background:#0a0e13;color:#e0e2ea;border:1px solid #3c494c;font:500 13px Lato, sans-serif;outline:none}
+#location-input:focus{border-color:#8aebff;box-shadow:0 0 0 2px #8aebff33}
+#location-form button{border:1px solid #3c494c;background:#1c2025;color:#e0e2ea;border-radius:8px;padding:9px 11px;cursor:pointer}
+#location-form button:hover{border-color:#8aebff;color:#8aebff}
+@media(max-width:720px){header.build-module{align-items:flex-start}header.build-module>div:last-child{width:100%;flex-wrap:wrap}#location-form{flex:1}#location-input{width:100%;min-width:80px}}
+</style><link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/><style>
+.radar-viewport{position:relative;overflow:hidden}
+.rainviewer-map{position:absolute;inset:0;z-index:1;background:#101419}
+.rainviewer-map .leaflet-container{width:100%;height:100%;background:#101419;font:12px Lato,sans-serif}
+.rainviewer-map .leaflet-control-attribution{font-size:10px}
+.radar-frame-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;color:#bbc9cd;font:12px 'Fira Code',monospace}
+.radar-frame-controls button{border:1px solid #3c494c;background:#1c2025;color:#e0e2ea;border-radius:7px;padding:7px 10px;cursor:pointer}
+.radar-frame-controls button:hover{border-color:#8aebff;color:#8aebff}
+.radar-frame-controls input{flex:1;min-width:140px;accent-color:#8aebff}
+.radar-source{color:#bbc9cd;font:11px 'Fira Code',monospace;margin-top:7px}
+.radar-source a{color:#8aebff;text-decoration:underline}
+</style></head>
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen antialiased">
+<!-- Agentic Cursor Swarm Overlay -->
+<div aria-hidden="true" id="agent-swarm">
+<div class="agent-cursor opacity-0" id="cursor-layout" style="transform: translate3d(80px, 40px, 0);">
+<svg class="drop-shadow-sm" fill="none" height="20" viewbox="0 0 24 24" width="20">
+<path d="M4 3L20 11.5L12.5 13.8L9.5 21L4 3Z" fill="#22D3EE" stroke="#0A0E13" stroke-linejoin="round" stroke-width="1.75"></path>
+</svg>
+<span class="ml-3 -mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm shadow-sm">Layout Agent</span>
+</div>
+<div class="agent-cursor opacity-0" id="cursor-telemetry" style="transform: translate3d(900px, 80px, 0);">
+<svg class="drop-shadow-sm" fill="none" height="20" viewbox="0 0 24 24" width="20">
+<path d="M4 3L20 11.5L12.5 13.8L9.5 21L4 3Z" fill="#0053DB" stroke="#FFFFFF" stroke-linejoin="round" stroke-width="1.75"></path>
+</svg>
+<span class="ml-3 -mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm shadow-sm">Telemetry Agent</span>
+</div>
+<div class="agent-cursor opacity-0" id="cursor-sky" style="transform: translate3d(320px, 340px, 0);">
+<svg class="drop-shadow-sm" fill="none" height="20" viewbox="0 0 24 24" width="20">
+<path d="M4 3L20 11.5L12.5 13.8L9.5 21L4 3Z" fill="#8AEBFF" stroke="#0A0E13" stroke-linejoin="round" stroke-width="1.75"></path>
+</svg>
+<span class="ml-3 -mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-dark-surface-container-high text-dark-primary border border-dark-primary font-mono text-mono-sm shadow-sm">Sky Render Agent</span>
+</div>
+<div class="agent-cursor opacity-0" id="cursor-advisory" style="transform: translate3d(960px, 520px, 0);">
+<svg class="drop-shadow-sm" fill="none" height="20" viewbox="0 0 24 24" width="20">
+<path d="M4 3L20 11.5L12.5 13.8L9.5 21L4 3Z" fill="#002A78" stroke="#8AEBFF" stroke-linejoin="round" stroke-width="1.75"></path>
+</svg>
+<span class="ml-3 -mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-dark-surface-container-high text-dark-secondary border border-dark-secondary font-mono text-mono-sm shadow-sm">Advisory Agent</span>
+</div>
+</div>
+<!-- Main Dashboard Shell -->
+<div class="max-w-[1280px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-section">
+<!-- Top Navigation / Station Header -->
+<header class="build-module is-built flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-dark-outline-variant" data-build-step="1">
+<div class="flex items-center gap-gutter-md">
+<div class="w-9 h-9 rounded-md bg-dark-primary text-dark-on-primary flex items-center justify-center">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">partly_cloudy_day</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-gutter-sm">
+<span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Aether</span>
+<span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm" id="location-label">LOCATING…</span>
+</div>
+<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+<span id="agent-status-text">Swarm build active · 4 agents ready</span>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-gutter-sm"><form aria-label="Search weather by city" id="location-form"><input aria-label="City name" id="location-input" placeholder="Search a city…" type="search"/><button aria-label="Search city" type="submit"><span aria-hidden="true" class="material-symbols-outlined">search</span></button><button aria-label="Use my location" id="use-location" title="Use my location" type="button"><span aria-hidden="true" class="material-symbols-outlined">my_location</span></button></form>
+<!-- Unit Toggle Button (from components/button.html) -->
+<button class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" id="unit-toggle" type="button">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm" id="unit-toggle-label">°F / °C</span>
+</button>
+<!-- Replay Agent Build Button (from components/button.html) -->
+<button class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" id="replay-build-btn" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">auto_awesome</span>
+<span data-design-text-token="label-lg">Replay Agent Build</span>
+</button>
+</div>
+</header>
+<!-- Row 1: Current Conditions Hero + Smart Commuter Briefing -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+<!-- Current Conditions Hero -->
+<article class="build-module is-built lg:col-span-7 p-gutter-lg rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-gutter-md" data-build-step="2" data-component-id="card-hero" data-component-type="card" data-component-variant="elevated">
+<div class="flex flex-wrap items-start justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">Current Atmospheric State</span>
+<div class="flex items-center gap-gutter-md">
+<h1 class="font-display text-display-lg-mobile lg:text-display-lg text-dark-on-surface tabular-nums" data-design-text-token="display-lg" data-temp-f="55">--°</h1>
+<span class="font-headline text-headline-md text-dark-primary" data-design-text-token="headline-md">Loading conditions…</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<!-- Chip: Dry Commute -->
+<span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon">
+<span aria-hidden="true" class="material-symbols-outlined text-body-sm">partly_cloudy_day</span>
+<span data-design-text-token="label-sm">Connecting…</span>
+</span>
+<!-- Chip: Bike Friendly -->
+<span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm" data-component-id="chip-action" data-component-type="chip" data-component-variant="action">
+<span data-design-text-token="label-sm">-- km/h wind</span>
+</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-lg pt-gutter-sm border-t border-dark-outline-variant">
+<div class="flex items-center gap-gutter-xs">
+<span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Feels like</span>
+<span class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md" data-temp-f="52">--°</span>
+</div>
+<div class="flex items-center gap-gutter-xs">
+<span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">High / Low</span>
+<span class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md">
+<span data-temp-f="61">--°</span> / <span data-temp-f="43">--°</span>
+</span>
+</div>
+<div class="flex items-center gap-gutter-xs">
+<span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Sunrise / Sunset</span>
+<span class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md">--:-- / --:--</span>
+</div>
+</div>
+</article>
+<!-- Smart Commuter Briefing -->
+<article class="build-module is-built lg:col-span-5 p-gutter-lg rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-col justify-between gap-gutter-md" data-build-step="2" data-component-id="card-action" data-component-type="card" data-component-variant="action">
+<header class="flex items-center justify-between">
+<div class="flex items-center gap-gutter-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-dark-secondary">tips_and_updates</span>
+<h2 class="font-body text-title-md text-dark-on-surface" data-design-text-token="title-md">Smart Commuter Briefing</h2>
+</div>
+<span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm" id="briefing-updated">LIVE</span>
+</header>
+<p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Loading local forecast and daily outlook…
+        </p>
+<footer class="flex items-center justify-between pt-gutter-sm border-t border-dark-outline-variant">
+<span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm" id="briefing-window">BEST OUTDOOR WINDOW: --</span>
+<span class="font-label text-label-sm text-dark-primary" data-design-text-token="label-sm" id="briefing-precip">--% Precip</span>
+</footer>
+</article>
+</section>
+<!-- Row 2: Sky Horizon Image Accordion (Times of Day & 7-Day Outlook) -->
+<section class="build-module is-built flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant" data-build-step="3">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs">
+<h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Sky Horizon Accordion</h2>
+<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+            Hover any slice to expand sky photography and atmospheric telemetry while sibling slices compress.
+          </p>
+</div>
+<!-- Mode Tabs (from components/tabs.html) -->
+<div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+<div aria-label="Accordion forecast mode" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant" role="tablist">
+<button aria-controls="panel-day-phases" aria-selected="true" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary" id="tab-day-phases" role="tab" tabindex="0">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">wb_twilight</span>
+<span data-design-text-token="label-lg">Times of Day</span>
+</button>
+<button aria-controls="panel-hourly" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary" id="tab-hourly" role="tab" tabindex="-1">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">schedule</span>
+<span data-design-text-token="label-lg">Hourly Forecast</span>
+</button>
+<button aria-controls="panel-week-days" aria-selected="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary" id="tab-week-days" role="tab" tabindex="-1">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">calendar_view_week</span>
+<span data-design-text-token="label-lg">7-Day Outlook</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Panel 1: Times of Day Accordion -->
+<div aria-labelledby="tab-day-phases" id="panel-day-phases" role="tabpanel" tabindex="0">
+<div class="accordion-track" id="accordion-phases">
+<!-- Slice 1: Dawn -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Crisp alpine dawn mist over calm lake" class="w-full h-full object-cover" data-stitch-original-src="e8f198915eefed18===../../images/sky_dawn.jpg" src="assets/sky-01.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">06:15</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Dawn</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="44">44°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<div class="flex items-center justify-between">
+<span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-lowest/70 tabular-nums" data-design-text-token="mono-sm">06:15 CET</span>
+<span aria-hidden="true" class="material-symbols-outlined text-headline-md">wb_twilight</span>
+</div>
+<div>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Dawn · Frost Mist</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Light valley fog along the shore; thermal base layer advised.</p>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="44">44°F</span>
+<span>Wind 4 mph E</span>
+<span>0% Precip</span>
+</div>
+</div>
+</div>
+<!-- Slice 2: Morning -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Clear bright morning sunlight over riverside" class="w-full h-full object-cover" data-stitch-original-src="619dabf4b64e150f===../../images/sky_morning.jpg" src="assets/sky-02.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">09:30</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Morning</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="52">52°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<div class="flex items-center justify-between">
+<span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-lowest/70 tabular-nums" data-design-text-token="mono-sm">09:30 CET</span>
+<span aria-hidden="true" class="material-symbols-outlined text-headline-md">wb_sunny</span>
+</div>
+<div>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Morning · Crisp Sun</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Mist burns off quickly; sharp visibility across the commuter corridor.</p>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="52">52°F</span>
+<span>Wind 7 mph NW</span>
+<span>UV 2</span>
+</div>
+</div>
+</div>
+<!-- Slice 3: Solar Noon (Default Active) -->
+<div class="accordion-slice is-active" tabindex="0">
+<img alt="High-pressure midday clarity over alpine foothills" class="w-full h-full object-cover" data-stitch-original-src="319d94efc65ef302===../../images/sky_noon.jpg" src="assets/sky-04.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">13:00</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Solar Noon</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="61">61°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<div class="flex items-center justify-between">
+<span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-lowest/70 tabular-nums" data-design-text-token="mono-sm">13:00 CET · PEAK</span>
+<span aria-hidden="true" class="material-symbols-outlined text-headline-md">light_mode</span>
+</div>
+<div>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Solar Noon · Clear Peak</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Optimal cycling warmth with dry roads and gentle lake tailwinds.</p>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="61">61°F</span>
+<span>Wind 9 mph NW</span>
+<span>UV 4 · 16 km</span>
+</div>
+</div>
+</div>
+<!-- Slice 4: Golden Hour -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Warm golden hour sunlight over alpine valley" class="w-full h-full object-cover" data-stitch-original-src="7b24c24c44ec807a===../../images/sky_golden.jpg" src="assets/sky-03.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">17:45</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Golden Hour</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="56">56°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<div class="flex items-center justify-between">
+<span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-lowest/70 tabular-nums" data-design-text-token="mono-sm">17:45 CET</span>
+<span aria-hidden="true" class="material-symbols-outlined text-headline-md">wb_shade</span>
+</div>
+<div>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Golden Hour · Amber Dusk</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Low-angle sun glare westbound; temperature drops 5° after sunset.</p>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="56">56°F</span>
+<span>Wind 6 mph W</span>
+<span>5% Precip</span>
+</div>
+</div>
+</div>
+<!-- Slice 5: Night -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Clear starry night sky over alpine lakefront town" class="w-full h-full object-cover" data-stitch-original-src="537278f94d6a3871===../../images/sky_night.jpg" src="assets/sky-05.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">21:30</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Night</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="45">45°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<div class="flex items-center justify-between">
+<span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-lowest/70 tabular-nums" data-design-text-token="mono-sm">21:30 CET</span>
+<span aria-hidden="true" class="material-symbols-outlined text-headline-md">nights_stay</span>
+</div>
+<div>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Night · Starlit Calm</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Clear radiational cooling; front and rear bike lights required.</p>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="45">45°F</span>
+<span>Wind 3 mph N</span>
+<span>Dew Pt 39°F</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Panel 2: 7-Day Outlook Accordion -->
+<div aria-labelledby="tab-week-days" hidden="" id="panel-week-days" role="tabpanel" tabindex="0">
+<div class="accordion-track" id="accordion-days">
+<!-- Thu -->
+<div class="accordion-slice is-active" tabindex="0">
+<img alt="Thursday clear midday sky" class="w-full h-full object-cover" data-stitch-original-src="319d94efc65ef302===../../images/sky_noon.jpg" src="assets/sky-04.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">DEC 17</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Thu</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="61">61°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">TODAY · DEC 17</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Thursday · Clear Ridge</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">High-pressure clarity all day. Ideal dry commute.</p>
+<div class="flex items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span>H <span data-temp-f="61">61°F</span></span>
+<span>L <span data-temp-f="43">43°F</span></span>
+<span>0% Rain</span>
+</div>
+</div>
+</div>
+<!-- Fri -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Friday morning cirrus clouds" class="w-full h-full object-cover" data-stitch-original-src="619dabf4b64e150f===../../images/sky_morning.jpg" src="assets/sky-02.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">DEC 18</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Fri</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="58">58°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">FRI · DEC 18</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Friday · High Cirrus</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Filtered morning sun, mild afternoon lake breeze.</p>
+<div class="flex items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span>H <span data-temp-f="58">58°F</span></span>
+<span>L <span data-temp-f="41">41°F</span></span>
+<span>10% Rain</span>
+</div>
+</div>
+</div>
+<!-- Sat -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Saturday silver overcast ridge" class="w-full h-full object-cover" data-stitch-original-src="656adbc7612839ad===../../images/sky_overcast.jpg" src="assets/sky-06.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">DEC 19</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Sat</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="51">51°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">SAT · DEC 19</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Saturday · Silver Deck</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Cooler overcast ceiling; brisk 14 mph gusts on bridges.</p>
+<div class="flex items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span>H <span data-temp-f="51">51°F</span></span>
+<span>L <span data-temp-f="39">39°F</span></span>
+<span>25% Rain</span>
+</div>
+</div>
+</div>
+<!-- Sun -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Sunday light evening shower" class="w-full h-full object-cover" data-stitch-original-src="a3d8e4e1f58e4ca9===../../images/sky_rain.jpg" src="assets/sky-07.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">DEC 20</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Sun</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="47">47°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">SUN · DEC 20</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Sunday · Passing Showers</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Light rain between 14:00 and 19:00; fenders recommended.</p>
+<div class="flex items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span>H <span data-temp-f="47">47°F</span></span>
+<span>L <span data-temp-f="37">37°F</span></span>
+<span>70% Rain</span>
+</div>
+</div>
+</div>
+<!-- Mon -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Monday crisp dawn mist" class="w-full h-full object-cover" data-stitch-original-src="e8f198915eefed18===../../images/sky_dawn.jpg" src="assets/sky-01.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">DEC 21</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Mon</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="50">50°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">MON · DEC 21</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Monday · Post-Front Mist</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Clearing skies after 10:00 with crisp alpine visibility.</p>
+<div class="flex items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span>H <span data-temp-f="50">50°F</span></span>
+<span>L <span data-temp-f="36">36°F</span></span>
+<span>15% Rain</span>
+</div>
+</div>
+</div>
+<!-- Tue -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Tuesday golden afternoon" class="w-full h-full object-cover" data-stitch-original-src="7b24c24c44ec807a===../../images/sky_golden.jpg" src="assets/sky-03.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">DEC 22</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Tue</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="54">54°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">TUE · DEC 22</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Tuesday · Golden Break</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Dry roads and warm late-afternoon sunbreaks.</p>
+<div class="flex items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span>H <span data-temp-f="54">54°F</span></span>
+<span>L <span data-temp-f="38">38°F</span></span>
+<span>5% Rain</span>
+</div>
+</div>
+</div>
+<!-- Wed -->
+<div class="accordion-slice" tabindex="0">
+<img alt="Wednesday clear crisp evening" class="w-full h-full object-cover" data-stitch-original-src="537278f94d6a3871===../../images/sky_night.jpg" src="assets/sky-05.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">DEC 23</span>
+<span class="font-title text-title-md" data-design-text-token="title-md">Wed</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="53">53°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">WED · DEC 23</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">Wednesday · Crisp Calm</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Steady high pressure with calm winds and clear night skies.</p>
+<div class="flex items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span>H <span data-temp-f="53">53°F</span></span>
+<span>L <span data-temp-f="37">37°F</span></span>
+<span>0% Rain</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Panel 3: Hourly Forecast Accordion -->
+<div aria-labelledby="tab-hourly" hidden="" id="panel-hourly" role="tabpanel" tabindex="0">
+<div class="accordion-track" id="accordion-hourly">
+<!-- 08:00 -->
+<div class="accordion-slice" tabindex="0">
+<img alt="08:00 crisp valley mist" class="w-full h-full object-cover" data-stitch-original-src="e8f198915eefed18===../../images/sky_dawn.jpg" src="assets/sky-01.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">08:00</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="47">47°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">08:00 CET</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">08:00 · Light Frost</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Crisp morning air; gloves advised for early riders.</p>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="47">47°F</span>
+<span>5 mph E</span>
+<span>0% Rain</span>
+</div>
+</div>
+</div>
+<!-- 10:00 -->
+<div class="accordion-slice" tabindex="0">
+<img alt="10:00 clear morning sun" class="w-full h-full object-cover" data-stitch-original-src="619dabf4b64e150f===../../images/sky_morning.jpg" src="assets/sky-02.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">10:00</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="53">53°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">10:00 CET</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">10:00 · Clear Sun</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Mist dissipates; dry commuter lanes across basin.</p>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="53">53°F</span>
+<span>7 mph NW</span>
+<span>UV 2</span>
+</div>
+</div>
+</div>
+<!-- 12:00 (Active) -->
+<div class="accordion-slice is-active" tabindex="0">
+<img alt="12:00 bright midday clarity" class="w-full h-full object-cover" data-stitch-original-src="319d94efc65ef302===../../images/sky_noon.jpg" src="assets/sky-04.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">12:00</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="59">59°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">12:00 CET · PEAK WINDOW</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">12:00 · High Clarity</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Bright midday warmth; gentle 9 mph lake breeze.</p>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="59">59°F</span>
+<span>9 mph NW</span>
+<span>UV 4 · 0% Rain</span>
+</div>
+</div>
+</div>
+<!-- 14:00 -->
+<div class="accordion-slice" tabindex="0">
+<img alt="14:00 warm afternoon" class="w-full h-full object-cover" data-stitch-original-src="319d94efc65ef302===../../images/sky_noon.jpg" src="assets/sky-04.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">14:00</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="61">61°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">14:00 CET</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">14:00 · Daily High</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Peak temperature of 61°F with calm tailwinds.</p>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="61">61°F</span>
+<span>8 mph NW</span>
+<span>UV 3</span>
+</div>
+</div>
+</div>
+<!-- 16:00 -->
+<div class="accordion-slice" tabindex="0">
+<img alt="16:00 late afternoon light" class="w-full h-full object-cover" data-stitch-original-src="7b24c24c44ec807a===../../images/sky_golden.jpg" src="assets/sky-03.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">16:00</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="58">58°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">16:00 CET</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">16:00 · Amber Glow</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Low sun angle; comfortable evening ride home.</p>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="58">58°F</span>
+<span>6 mph W</span>
+<span>0% Rain</span>
+</div>
+</div>
+</div>
+<!-- 18:00 -->
+<div class="accordion-slice" tabindex="0">
+<img alt="18:00 dusk cooling" class="w-full h-full object-cover" data-stitch-original-src="7b24c24c44ec807a===../../images/sky_golden.jpg" src="assets/sky-03.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">18:00</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="52">52°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">18:00 CET</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">18:00 · Dusk Drop</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Rapid cooling after sunset; wind shell helpful.</p>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="52">52°F</span>
+<span>4 mph W</span>
+<span>5% Rain</span>
+</div>
+</div>
+</div>
+<!-- 20:00 -->
+<div class="accordion-slice" tabindex="0">
+<img alt="20:00 clear night sky" class="w-full h-full object-cover" data-stitch-original-src="537278f94d6a3871===../../images/sky_night.jpg" src="assets/sky-05.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">20:00</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="47">47°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">20:00 CET</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">20:00 · Clear Calm</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Crisp starry visibility; calm 3 mph lake air.</p>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="47">47°F</span>
+<span>3 mph N</span>
+<span>0% Rain</span>
+</div>
+</div>
+</div>
+<!-- 22:00 -->
+<div class="accordion-slice" tabindex="0">
+<img alt="22:00 late night frost" class="w-full h-full object-cover" data-stitch-original-src="537278f94d6a3871===../../images/sky_night.jpg" src="assets/sky-05.jpg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-dark-surface-container-lowest/95 via-dark-surface-container-lowest/60 to-transparent"></div>
+<div class="slice-compact absolute inset-x-0 bottom-0 p-gutter-md flex flex-col items-start gap-gutter-xs text-dark-on-surface">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">22:00</span>
+<span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md" data-temp-f="44">44°F</span>
+</div>
+<div class="slice-details absolute inset-x-0 bottom-0 p-gutter-lg flex flex-col gap-gutter-sm text-dark-on-surface">
+<span class="font-mono text-mono-sm" data-design-text-token="mono-sm">22:00 CET</span>
+<h3 class="font-headline text-headline-md" data-design-text-token="headline-md">22:00 · Night Chill</h3>
+<p class="font-body text-body-sm opacity-90" data-design-text-token="body-sm">Approaching overnight low; dry pavement holds.</p>
+<div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-dark-on-surface/20 font-mono text-mono-sm tabular-nums">
+<span data-temp-f="44">44°F</span>
+<span>3 mph N</span>
+<span>Dew Pt 39°F</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Row 2.5: Weather Radar Map Overlay & Thermal Liquid Cursor Reveal Window -->
+<section class="build-module is-built flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant" data-build-step="4">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs">
+<div class="flex items-center gap-gutter-sm">
+<h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Weather Radar</h2>
+<span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant tabular-nums weather-radar-location" data-design-text-token="mono-sm">
+              LOCATING…
+            </span>
+</div>
+<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">RainViewer precipitation radar from the last two hours. Scrub the timeline or play the available frames.</p>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<!-- Radar Mode Chips -->
+<div aria-label="Radar overlay mode" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant" role="group">
+<button aria-label="Play radar frames" class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change" data-radar-mode="liquid" type="button">
+<span data-design-text-token="label-sm">Play</span>
+</button>
+<button aria-label="Pause radar animation" class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-radar-mode="thermal" type="button">
+<span data-design-text-token="label-sm">Pause</span>
+</button>
+<button aria-label="Show latest radar frame" class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-radar-mode="precip" type="button">
+<span data-design-text-token="label-sm">Latest</span>
+</button>
+</div>
+<!-- Open Full Radar Overlay Button -->
+<button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" id="open-radar-overlay" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">open_in_full</span>
+<span data-design-text-token="label-sm">Radar Overlay</span>
+</button>
+</div>
+</div>
+<!-- Interactive Radar Map Window -->
+<div aria-label="Radar timeline" class="radar-frame-controls"><button aria-label="Previous radar frame" id="radar-back" type="button">◀</button><input aria-label="Radar time" id="radar-frame-slider" max="0" min="0" type="range" value="0"/><button aria-label="Next radar frame" id="radar-forward" type="button">▶</button><time id="radar-frame-time">Loading radar…</time></div><div class="radar-viewport w-full h-[320px] rounded-lg border border-dark-outline-variant bg-dark-surface-container" id="inline-radar-viewport"><div aria-label="Interactive RainViewer weather radar map" class="rainviewer-map" id="inline-radar-viewport-map" role="application"></div>
+<!-- Base Topographic Map -->
+<!-- Thermal Infrared Layer (Liquid Cursor Reveal) -->
+<!-- Subtle Radar Range Rings & Grid Overlay -->
+<!-- Precip Grid Overlay (toggled by Precip Grid mode) -->
+<div class="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-state-change" id="precip-grid-overlay" style="background-image:none;"></div>
+<!-- Location Marker Pill -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-lowest/90 text-dark-on-surface border border-dark-on-surface/30 shadow-sm z-[400]">
+<span aria-hidden="true" class="material-symbols-outlined text-body-sm text-dark-secondary">my_location</span>
+<span class="font-mono text-mono-sm tabular-nums weather-radar-location" data-design-text-token="mono-sm">Locating…</span>
+</div>
+<!-- Bottom Telemetry Bar inside Map -->
+<div class="absolute inset-x-gutter-md bottom-gutter-md pointer-events-none flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs rounded-md bg-dark-surface-container-lowest/85 text-dark-on-surface z-[400]">
+<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm" id="radar-cursor-readout">LENS: MOVE CURSOR OVER RADAR</span>
+<div class="flex items-center gap-gutter-sm font-mono text-mono-sm tabular-nums">
+<span>38°F</span>
+<span class="w-24 h-2 rounded-full" style="background: linear-gradient(90deg, #0E7490 0%, #D97706 55%, #E11D48 100%);"></span>
+<span>68°F</span>
+</div>
+</div>
+</div><p class="radar-source">Radar data by <a href="https://www.rainviewer.com/" rel="noopener noreferrer" target="_blank">RainViewer</a> · Map © OpenStreetMap</p>
+</section>
+<!-- Row 3: 4-Metric Telemetry Strip -->
+<section class="build-module is-built grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-stretch gap-gutter-md" data-build-step="4">
+<article class="h-full p-gutter-md rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-gutter-sm" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+<header class="flex items-center justify-between">
+<h3 class="font-body text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">Wind Vector</h3>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-dark-primary">air</span>
+</header>
+<div>
+<p class="font-mono text-headline-md text-dark-on-surface tabular-nums" data-design-text-token="headline-md" id="telemetry-wind-value">-- km/h</p>
+<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm" id="telemetry-wind-note">Loading wind telemetry</p>
+</div>
+</article>
+<article class="h-full p-gutter-md rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-gutter-sm" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+<header class="flex items-center justify-between">
+<h3 class="font-body text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">Barometer</h3>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-dark-primary">speed</span>
+</header>
+<div>
+<p class="font-mono text-headline-md text-dark-on-surface tabular-nums" data-design-text-token="headline-md" id="telemetry-pressure-value">-- hPa</p>
+<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm" id="telemetry-pressure-note">Loading surface pressure</p>
+</div>
+</article>
+<article class="h-full p-gutter-md rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-gutter-sm" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+<header class="flex items-center justify-between">
+<h3 class="font-body text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">UV &amp; Visibility</h3>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-dark-secondary">visibility</span>
+</header>
+<div>
+<p class="font-mono text-headline-md text-dark-on-surface tabular-nums" data-design-text-token="headline-md" id="telemetry-uv-value">UV -- · -- km</p>
+<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm" id="telemetry-uv-note">Loading solar &amp; visibility</p>
+</div>
+</article>
+<article class="h-full p-gutter-md rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-gutter-sm" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+<header class="flex items-center justify-between">
+<h3 class="font-body text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">Humidity &amp; Dew</h3>
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-dark-primary">water_drop</span>
+</header>
+<div>
+<p class="font-mono text-headline-md text-dark-on-surface tabular-nums" data-design-text-token="headline-md" id="telemetry-humidity-value"><span id="telemetry-humidity-pct">--%</span> · <span data-temp-f="39" id="telemetry-dew-temp">--</span></p>
+<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm" id="telemetry-humidity-note">Loading moisture levels</p>
+</div>
+</article>
+</section>
+<!-- Row 4: AI Climate Analytics Assistant -->
+<section class="build-module is-built flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant" data-build-step="4">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs">
+<div class="flex items-center gap-gutter-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-dark-primary">psychology</span>
+<h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">AI Climate Analytics Assistant</h2>
+<span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container tabular-nums" data-design-text-token="mono-sm">CLIMATE-AI · LIVE</span>
+</div>
+<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm" id="ai-subtitle">
+            Ask micro-climate, rain risk, or commute questions grounded in live station telemetry.
+          </p>
+</div>
+<!-- Quick Analytical Prompt Chips -->
+<div aria-label="Quick climate queries" class="flex flex-wrap items-center gap-gutter-xs" role="group">
+<button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change" data-ai-prompt="commute" type="button">
+<span data-design-text-token="label-sm">Bike Commute Window</span>
+</button>
+<button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:border-dark-primary" data-ai-prompt="rain" type="button">
+<span data-design-text-token="label-sm">Weekend Rain Risk</span>
+</button>
+<button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:border-dark-primary" data-ai-prompt="thermal" type="button">
+<span data-design-text-token="label-sm">Thermal &amp; UV Trend</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+<!-- Left: Live Telemetry Signals -->
+<div class="lg:col-span-5 p-gutter-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-col justify-between gap-gutter-sm">
+<div class="flex items-center justify-between">
+<span class="font-body text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">Station Telemetry Signals</span>
+<span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm" id="ai-telemetry-date">LIVE</span>
+</div>
+<div class="flex flex-col gap-gutter-sm">
+<div class="flex items-center justify-between py-gutter-xs border-b border-dark-outline-variant">
+<span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Cloud Cover</span>
+<span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm" id="ai-signal-cloud">--%</span>
+</div>
+<div class="flex items-center justify-between py-gutter-xs border-b border-dark-outline-variant">
+<span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Today Precip Sum</span>
+<span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm" id="ai-signal-precip">-- mm</span>
+</div>
+<div class="flex items-center justify-between py-gutter-xs">
+<span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Dry Outlook Confidence</span>
+<span class="font-mono text-mono-sm text-dark-secondary tabular-nums" data-design-text-token="mono-sm" id="ai-signal-confidence">--%</span>
+</div>
+</div>
+</div>
+<!-- Right: Interactive Climate Q&A Console -->
+<div class="lg:col-span-7 p-gutter-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex flex-col justify-between gap-gutter-md">
+<div class="flex flex-col gap-gutter-xs">
+<div class="flex items-center justify-between">
+<span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm" id="ai-query-label">QUERY: LOCAL CONDITIONS</span>
+<span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm" id="ai-badge-meta">-- hPa · --% PRECIP</span>
+</div>
+<p class="font-body text-body-md text-dark-on-surface text-pretty" data-design-text-token="body-md" id="ai-response-text">
+              Waiting for live weather telemetry…
+            </p>
+</div>
+<form class="flex flex-wrap sm:flex-nowrap items-center gap-gutter-sm pt-gutter-sm border-t border-dark-outline-variant" id="ai-climate-form">
+<input aria-label="Ask AI Climate Analytics Assistant" class="flex-1 min-w-0 px-gutter-md py-gutter-sm rounded-md bg-dark-surface-container-lowest text-dark-on-surface placeholder:text-dark-on-surface-variant border border-dark-outline-variant font-body text-body-sm focus:outline-none focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary" id="ai-climate-input" placeholder="Ask about wind shear, frost risk, or solar windows..." type="text"/>
+<button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-dark-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">send</span>
+<span data-design-text-token="label-sm">Ask Climate AI</span>
+</button>
+</form>
+</div>
+</div>
+</section>
+</div>
+<!-- Full Weather Radar Map Overlay Modal -->
+<div aria-labelledby="radar-modal-title" aria-modal="true" class="fixed inset-0 z-50 bg-dark-surface-container-lowest/80 flex items-center justify-center p-gutter-lg" hidden="" id="radar-overlay-modal" role="dialog">
+<div class="w-full max-w-[1080px] rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+<div class="flex items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-dark-primary">radar</span>
+<h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md" id="radar-modal-title">Weather Radar Map Overlay</h2>
+</div>
+<button aria-label="Close radar overlay" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" id="close-radar-overlay" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">close</span>
+</button>
+</div>
+<div class="radar-viewport w-full h-[460px] rounded-lg border border-dark-outline-variant bg-dark-surface-container" id="modal-radar-viewport"><div aria-label="Interactive RainViewer weather radar map" class="rainviewer-map" id="modal-radar-viewport-map" role="application"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-lowest/90 text-dark-on-surface border border-dark-on-surface/30 z-[400]">
+<span aria-hidden="true" class="material-symbols-outlined text-body-sm text-dark-secondary">my_location</span>
+<span class="font-mono text-mono-sm tabular-nums weather-radar-location" data-design-text-token="mono-sm">Locating…</span>
+</div>
+</div><p class="radar-source">Radar data by <a href="https://www.rainviewer.com/" rel="noopener noreferrer" target="_blank">RainViewer</a> · Map © OpenStreetMap</p>
+</div>
+</div>
+<script>
+    (function () {
+      // 1. Segmented Tabs for Times of Day, Hourly Forecast, and 7-Day Outlook
+      const tabPhases = document.getElementById('tab-day-phases');
+      const tabHourly = document.getElementById('tab-hourly');
+      const tabWeek = document.getElementById('tab-week-days');
+      const panelPhases = document.getElementById('panel-day-phases');
+      const panelHourly = document.getElementById('panel-hourly');
+      const panelWeek = document.getElementById('panel-week-days');
+
+      const tabPairs = [
+        { tab: tabPhases, panel: panelPhases },
+        { tab: tabHourly, panel: panelHourly },
+        { tab: tabWeek, panel: panelWeek },
+      ];
+
+      function activateTab(selectedTab) {
+        tabPairs.forEach(({ tab, panel }) => {
+          const isSelected = tab === selectedTab;
+          tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          tab.tabIndex = isSelected ? 0 : -1;
+          if (isSelected) {
+            tab.classList.add('bg-dark-primary', 'text-dark-on-primary');
+            tab.classList.remove('text-dark-on-surface-variant');
+            panel.removeAttribute('hidden');
+          } else {
+            tab.classList.remove('bg-dark-primary', 'text-dark-on-primary');
+            tab.classList.add('text-dark-on-surface-variant');
+            panel.setAttribute('hidden', '');
+          }
+        });
+      }
+
+      tabPhases.addEventListener('click', () => activateTab(tabPhases));
+      tabHourly.addEventListener('click', () => activateTab(tabHourly));
+      tabWeek.addEventListener('click', () => activateTab(tabWeek));
+
+      // Allow clicking or focusing any accordion slice to pin it as active
+      document.querySelectorAll('.accordion-track').forEach((track) => {
+        const slices = track.querySelectorAll('.accordion-slice');
+        slices.forEach((slice) => {
+          slice.addEventListener('click', () => {
+            slices.forEach((s) => s.classList.remove('is-active'));
+            slice.classList.add('is-active');
+          });
+          slice.addEventListener('focus', () => {
+            slices.forEach((s) => s.classList.remove('is-active'));
+            slice.classList.add('is-active');
+          });
+        });
+      });
+
+      // 2. Liquid Radar Lens Readout
+      function attachLiquidLens(viewportEl, readoutEl) {
+        if (!viewportEl) return;
+        let targetX = 50;
+        let targetY = 50;
+        let currentX = 50;
+        let currentY = 50;
+        let targetR = 135;
+        let currentR = 135;
+
+        function tick(now) {
+          currentX += (targetX - currentX) * 0.14;
+          currentY += (targetY - currentY) * 0.14;
+          currentR += (targetR - currentR) * 0.12;
+          const wobble = Math.sin(now * 0.005) * 8;
+          viewportEl.style.setProperty('--mx', `${currentX.toFixed(2)}%`);
+          viewportEl.style.setProperty('--my', `${currentY.toFixed(2)}%`);
+          viewportEl.style.setProperty('--mr', `${(currentR + wobble).toFixed(1)}px`);
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+
+        viewportEl.addEventListener('mousemove', (e) => {
+          const rect = viewportEl.getBoundingClientRect();
+          targetX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+          targetY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+          targetR = 165;
+          const live = window.__aetherTelemetry;
+          if (readoutEl && live) {
+            const lat = (live.latitude + (50 - targetY) * 0.004).toFixed(2);
+            const lon = (live.longitude + (targetX - 50) * 0.006).toFixed(2);
+            const latStr = `${Math.abs(Number(lat)).toFixed(2)}°${Number(lat) >= 0 ? 'N' : 'S'}`;
+            const lonStr = `${Math.abs(Number(lon)).toFixed(2)}°${Number(lon) >= 0 ? 'E' : 'W'}`;
+            const tempStr = live.celsius ? `${Math.round(live.tempC)}°C` : `${Math.round(live.tempC * 9 / 5 + 32)}°F`;
+            readoutEl.textContent = `LENS: ${latStr} ${lonStr} · SURFACE ${tempStr} · ${Math.round(live.pressure)} hPa`;
+          }
+        });
+
+        viewportEl.addEventListener('mouseleave', () => {
+          targetX = 50;
+          targetY = 50;
+          targetR = 135;
+        });
+      }
+
+      const inlineRadar = document.getElementById('inline-radar-viewport');
+      const modalRadar = document.getElementById('modal-radar-viewport');
+      const radarReadout = document.getElementById('radar-cursor-readout');
+      attachLiquidLens(inlineRadar, radarReadout);
+      attachLiquidLens(modalRadar, null);
+
+      // Full Radar Overlay Modal open/close
+      const radarModal = document.getElementById('radar-overlay-modal');
+      const openRadarBtn = document.getElementById('open-radar-overlay');
+      const closeRadarBtn = document.getElementById('close-radar-overlay');
+      openRadarBtn.addEventListener('click', () => radarModal.removeAttribute('hidden'));
+      closeRadarBtn.addEventListener('click', () => radarModal.setAttribute('hidden', ''));
+      radarModal.addEventListener('click', (e) => {
+        if (e.target === radarModal) radarModal.setAttribute('hidden', '');
+      });
+
+      // 3. Agentic Cursor Swarm Construction Effect
+      const cursors = {
+        layout: document.getElementById('cursor-layout'),
+        telemetry: document.getElementById('cursor-telemetry'),
+        sky: document.getElementById('cursor-sky'),
+        advisory: document.getElementById('cursor-advisory'),
+      };
+      const statusText = document.getElementById('agent-status-text');
+      const replayBtn = document.getElementById('replay-build-btn');
+      let buildTimers = [];
+
+      function clearBuildTimers() {
+        buildTimers.forEach((t) => clearTimeout(t));
+        buildTimers = [];
+      }
+
+      function moveCursorToElement(cursorEl, targetEl, offsetX = 0.5, offsetY = 0.35) {
+        if (!cursorEl || !targetEl) return;
+        const rect = targetEl.getBoundingClientRect();
+        const x = Math.max(16, Math.min(window.innerWidth - 150, rect.left + rect.width * offsetX));
+        const y = Math.max(16, Math.min(window.innerHeight - 60, rect.top + rect.height * offsetY));
+        cursorEl.style.opacity = '1';
+        cursorEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      }
+
+      function restoreStatusAfterBuild() {
+        statusText.textContent = window.__aetherLiveStatus || 'Build complete · 4 agents';
+      }
+
+      function runAgenticBuild() {
+        clearBuildTimers();
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const modules = Array.from(document.querySelectorAll('[data-build-step]'));
+
+        if (reducedMotion) {
+          modules.forEach((m) => {
+            m.classList.remove('is-pending', 'is-building');
+            m.classList.add('is-built');
+          });
+          restoreStatusAfterBuild();
+          return;
+        }
+
+        // Reset all modules to pending blueprint state
+        modules.forEach((m) => {
+          m.classList.remove('is-built', 'is-building');
+          m.classList.add('is-pending');
+        });
+        if (!window.__aetherLiveStatus) {
+          statusText.textContent = 'Assembling dashboard · 4 agents active...';
+        }
+
+        const step1 = document.querySelectorAll('[data-build-step="1"]');
+        const step2 = document.querySelectorAll('[data-build-step="2"]');
+        const step3 = document.querySelectorAll('[data-build-step="3"]');
+        const step4 = document.querySelectorAll('[data-build-step="4"]');
+
+        // Phase 1: Layout Agent constructs Header
+        buildTimers.push(setTimeout(() => {
+          moveCursorToElement(cursors.layout, step1[0], 0.28, 0.5);
+          step1.forEach((el) => { el.classList.remove('is-pending'); el.classList.add('is-building'); });
+        }, 40));
+
+        buildTimers.push(setTimeout(() => {
+          step1.forEach((el) => { el.classList.remove('is-building'); el.classList.add('is-built'); });
+          // Phase 2: Telemetry + Advisory Agents construct Hero & Briefing
+          moveCursorToElement(cursors.telemetry, step2[0], 0.35, 0.45);
+          moveCursorToElement(cursors.advisory, step2[1], 0.45, 0.45);
+          step2.forEach((el) => { el.classList.remove('is-pending'); el.classList.add('is-building'); });
+        }, 260));
+
+        buildTimers.push(setTimeout(() => {
+          step2.forEach((el) => { el.classList.remove('is-building'); el.classList.add('is-built'); });
+          // Phase 3: Sky Render Agent + Layout Agent sweep across Sky Accordion
+          moveCursorToElement(cursors.sky, step3[0], 0.22, 0.55);
+          moveCursorToElement(cursors.layout, step3[0], 0.68, 0.4);
+          step3.forEach((el) => { el.classList.remove('is-pending'); el.classList.add('is-building'); });
+        }, 520));
+
+        buildTimers.push(setTimeout(() => {
+          moveCursorToElement(cursors.sky, step3[0], 0.78, 0.55);
+        }, 720));
+
+        buildTimers.push(setTimeout(() => {
+          step3.forEach((el) => { el.classList.remove('is-building'); el.classList.add('is-built'); });
+          // Phase 4: All 4 agents place Radar Window & Telemetry Strip
+          moveCursorToElement(cursors.telemetry, step4[0], 0.5, 0.45);
+          moveCursorToElement(cursors.advisory, step4[1] || step4[0], 0.78, 0.45);
+          step4.forEach((el) => { el.classList.remove('is-pending'); el.classList.add('is-building'); });
+        }, 840));
+
+        buildTimers.push(setTimeout(() => {
+          step4.forEach((el) => { el.classList.remove('is-building'); el.classList.add('is-built'); });
+          Object.values(cursors).forEach((c) => { c.style.opacity = '0'; });
+          restoreStatusAfterBuild();
+        }, 1080));
+      }
+
+      replayBtn.addEventListener('click', runAgenticBuild);
+
+      // Run agentic build automatically on page load
+      window.addEventListener('DOMContentLoaded', () => {
+        runAgenticBuild();
+      });
+    })();
+  </script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script defer src="/app.js?v=5"></script></body></html>
