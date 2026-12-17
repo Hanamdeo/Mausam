@@ -1,5 +1,11 @@
+import { renderQrToCanvas } from './qr.js';
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+const IS_LOOPBACK_HOST = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+const IS_STATIC_PAGES = window.location.hostname.endsWith('.github.io') || window.location.protocol === 'file:';
+const GITHUB_PAGES_URL = 'https://hanamdeo.github.io/Mausam/';
 
 const TIMEZONE_FALLBACKS = {
   'Asia/Kolkata': { name: 'New Delhi, India', latitude: 28.6139, longitude: 77.209 },
@@ -37,9 +43,47 @@ const radarState = {
   index: 0,
   maps: new Map(),
   layers: new Map(),
+  markers: new Map(),
   playing: false,
   timer: null,
   fetchedAt: 0,
+};
+
+const layerState = {
+  activeLayer: 'thermal',
+  forecastIndex: 0,
+  nowIndex: 0,
+  playing: false,
+  timer: null,
+  grid: null,
+  gridRequestSeq: 0,
+  gridAbort: null,
+  gridDebounce: null,
+  canvases: new Map(),
+  hoverLatLng: null,
+};
+
+const LAYER_META = {
+  thermal: {
+    subtitle: 'Live Open-Meteo surface thermal field & 2°C isotherms — hover anywhere to inspect local readings.',
+    gradient: 'linear-gradient(90deg, #0ea5e9 0%, #14b8a6 28%, #eab308 55%, #f97316 78%, #ef4444 100%)',
+  },
+  wind: {
+    subtitle: 'Live Open-Meteo 10 m wind streamlines, speeds, gusts & directional vectors.',
+    gradient: 'linear-gradient(90deg, #0e7490 0%, #22d3ee 35%, #facc15 68%, #f43f5e 100%)',
+  },
+  radar: {
+    subtitle: 'RainViewer precipitation radar over the last two hours — scrub timeline or press Play.',
+    gradient: 'linear-gradient(90deg, #0284c7 0%, #22d3ee 35%, #facc15 70%, #ec4899 100%)',
+  },
+  clouds: {
+    subtitle: 'Live Open-Meteo total cloud cover percentage across the surrounding region.',
+    gradient: 'linear-gradient(90deg, rgba(15,23,42,0.7) 0%, #64748b 50%, #e2e8f0 100%)',
+  },
+  pressure: {
+    subtitle: 'Live Open-Meteo mean sea-level pressure field with 2 hPa isobar contours.',
+    gradient: 'linear-gradient(90deg, #6366f1 0%, #22d3ee 50%, #f59e0b 100%)',
+  },
 };
 
 const SKY_ASSETS = {
@@ -373,8 +417,12 @@ function updateTelemetryStrip(data) {
   const c = data.current;
   const hIdx = currentHourIndex(data);
   const windSpeed = Math.round(c.wind_speed_10m);
+  const windGust = Math.round(c.wind_gusts_10m ?? c.wind_speed_10m);
   const windDir = dir(c.wind_direction_10m);
   const pressure = Math.round(c.pressure_msl);
+  const prevIdx = Math.max(0, hIdx - 3);
+  const prevPressure = data.hourly.pressure_msl?.[prevIdx];
+  const pressureDelta = Number.isFinite(Number(prevPressure)) ? c.pressure_msl - Number(prevPressure) : 0;
   const uv = Math.round(data.hourly.uv_index?.[hIdx] ?? 0);
   const visKm = Math.round((data.hourly.visibility?.[hIdx] ?? 10000) / 1000);
   const humidity = Math.round(c.relative_humidity_2m ?? 0);
@@ -384,21 +432,24 @@ function updateTelemetryStrip(data) {
   const windNote = $('#telemetry-wind-note');
   if (windVal) windVal.textContent = `${windSpeed} km/h ${windDir}`;
   if (windNote) {
-    windNote.textContent = windSpeed < 10 ? 'Calm to light breeze' : windSpeed < 25 ? 'Moderate steady breeze' : 'Brisk, gusty winds';
+    const speedDesc = windSpeed < 10 ? 'Light breeze' : windSpeed < 25 ? 'Moderate breeze' : 'Brisk winds';
+    windNote.textContent = `Gusts ${windGust} km/h · ${speedDesc}`;
   }
 
   const pressVal = $('#telemetry-pressure-value');
   const pressNote = $('#telemetry-pressure-note');
   if (pressVal) pressVal.textContent = `${pressure} hPa`;
   if (pressNote) {
-    pressNote.textContent = pressure >= 1018 ? 'High-pressure stability' : pressure >= 1008 ? 'Normal surface pressure' : 'Low-pressure trough nearby';
+    const trendWord = Math.abs(pressureDelta) < 0.6 ? 'Steady' : pressureDelta > 0 ? `Rising +${pressureDelta.toFixed(1)}` : `Falling ${pressureDelta.toFixed(1)}`;
+    const levelDesc = pressure >= 1018 ? 'High-pressure stability' : pressure >= 1008 ? 'Normal surface pressure' : 'Low-pressure trough';
+    pressNote.textContent = `${trendWord} hPa/3h · ${levelDesc}`;
   }
 
   const uvVal = $('#telemetry-uv-value');
   const uvNote = $('#telemetry-uv-note');
   if (uvVal) uvVal.textContent = `UV ${uv} · ${visKm} km`;
   if (uvNote) {
-    uvNote.textContent = uv >= 6 ? 'High UV; sun protection advised' : uv >= 3 ? 'Moderate UV; sunglasses helpful' : 'Low UV index right now';
+    uvNote.textContent = uv >= 6 ? 'High UV; sun protection advised' : uv >= 3 ? 'Moderate UV; sunglasses helpful' : 'Low UV index · clear sight';
   }
 
   const humPct = $('#telemetry-humidity-pct');
@@ -407,7 +458,12 @@ function updateTelemetryStrip(data) {
   if (humPct) humPct.textContent = `${humidity}%`;
   setTemp(dewTemp, dewC);
   if (humNote) {
-    humNote.textContent = humidity >= 80 ? 'Humid air; damp surfaces likely' : humidity >= 45 ? 'Comfortable ambient moisture' : 'Dry, crisp air mass';
+    const spread = Math.round(c.temperature_2m - dewC);
+    humNote.textContent = humidity >= 80
+      ? `Dew spread ${spread}°C · Humid air`
+      : humidity >= 45
+        ? `Dew spread ${spread}°C · Comfortable`
+        : `Dew spread ${spread}°C · Dry crisp air`;
   }
 }
 
@@ -417,8 +473,13 @@ function updateRadarTelemetry(data, place) {
     latitude: place.latitude,
     longitude: place.longitude,
     tempC: c.temperature_2m,
+    apparentC: c.apparent_temperature,
     pressure: c.pressure_msl,
     windSpeed: c.wind_speed_10m,
+    windDeg: c.wind_direction_10m,
+    windGusts: c.wind_gusts_10m ?? c.wind_speed_10m,
+    cloudCover: c.cloud_cover ?? 0,
+    humidity: c.relative_humidity_2m ?? 0,
     celsius: state.celsius,
   };
 
@@ -427,12 +488,10 @@ function updateRadarTelemetry(data, place) {
   });
 
   const title = $('#radar-modal-title');
-  if (title) title.textContent = `${place.name} · Weather Radar`;
+  if (title) title.textContent = `${place.name} · Atmospheric Map`;
 
-  const readout = $('#radar-cursor-readout');
-  if (readout) {
-    readout.textContent = `LENS: ${formatCoords(place.latitude, place.longitude)} · SURFACE ${fmtTemp(c.temperature_2m)} · ${Math.round(c.pressure_msl)} hPa`;
-  }
+  updateCursorReadout();
+  renderAllMapLayers();
 }
 
 function updateSignals(data, place) {
@@ -528,23 +587,797 @@ function radarTileUrl(frame) {
   return `${radarState.metadata.host}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`;
 }
 
+function mercY(lat) {
+  const clamped = Math.max(-85, Math.min(85, lat));
+  return Math.log(Math.tan(Math.PI / 4 + (clamped * Math.PI) / 360));
+}
+
+function mercYToLat(y) {
+  return (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * (180 / Math.PI);
+}
+
+function windComponents(speed, degrees) {
+  const rad = ((degrees || 0) * Math.PI) / 180;
+  return {
+    u: -speed * Math.sin(rad),
+    v: -speed * Math.cos(rad),
+  };
+}
+
+function lerpColorStops(t, stops) {
+  const clamped = Math.max(0, Math.min(1, t));
+  for (let i = 0; i < stops.length - 1; i++) {
+    const a = stops[i];
+    const b = stops[i + 1];
+    if (clamped <= b[0] || i === stops.length - 2) {
+      const span = b[0] - a[0] || 1;
+      const f = Math.max(0, Math.min(1, (clamped - a[0]) / span));
+      return [
+        Math.round(a[1] + (b[1] - a[1]) * f),
+        Math.round(a[2] + (b[2] - a[2]) * f),
+        Math.round(a[3] + (b[3] - a[3]) * f),
+        Math.round(a[4] + (b[4] - a[4]) * f),
+      ];
+    }
+  }
+  const last = stops[stops.length - 1];
+  return [last[1], last[2], last[3], last[4]];
+}
+
+const COLOR_STOPS = {
+  thermal: [
+    [0.0, 14, 165, 233, 118],
+    [0.28, 20, 184, 166, 112],
+    [0.55, 234, 179, 8, 118],
+    [0.78, 249, 115, 22, 128],
+    [1.0, 239, 68, 68, 142],
+  ],
+  wind: [
+    [0.0, 14, 116, 144, 48],
+    [0.35, 34, 211, 238, 86],
+    [0.68, 250, 204, 21, 112],
+    [1.0, 244, 63, 94, 138],
+  ],
+  clouds: [
+    [0.0, 15, 23, 42, 0],
+    [0.35, 100, 116, 139, 72],
+    [0.75, 148, 163, 184, 118],
+    [1.0, 226, 232, 240, 156],
+  ],
+  pressure: [
+    [0.0, 99, 102, 241, 120],
+    [0.5, 34, 211, 238, 72],
+    [1.0, 245, 158, 11, 122],
+  ],
+};
+
+function findIndexFractional(arr, val) {
+  const maxIdx = arr.length - 1;
+  if (val <= arr[0]) return [0, 0, 0];
+  if (val >= arr[maxIdx]) return [maxIdx, maxIdx, 0];
+  for (let i = 0; i < maxIdx; i++) {
+    if (val >= arr[i] && val <= arr[i + 1]) {
+      const span = arr[i + 1] - arr[i] || 1;
+      return [i, i + 1, (val - arr[i]) / span];
+    }
+  }
+  return [0, 0, 0];
+}
+
+function sampleGridAt(lat, lon, hourIdx = layerState.forecastIndex) {
+  const g = layerState.grid;
+  if (!g || !g.points.length) return null;
+  const tIdx = Math.max(0, Math.min(g.times.length - 1, hourIdx));
+  const [r0, r1, rf] = findIndexFractional(g.lats, lat);
+  const [c0, c1, cf] = findIndexFractional(g.lons, lon);
+
+  const p00 = g.points[r0 * g.cols + c0];
+  const p01 = g.points[r0 * g.cols + c1];
+  const p10 = g.points[r1 * g.cols + c0];
+  const p11 = g.points[r1 * g.cols + c1];
+
+  const bilerp = (field) => {
+    const v00 = p00[field][tIdx];
+    const v01 = p01[field][tIdx];
+    const v10 = p10[field][tIdx];
+    const v11 = p11[field][tIdx];
+    const top = v00 + (v01 - v00) * cf;
+    const bot = v10 + (v11 - v10) * cf;
+    return top + (bot - top) * rf;
+  };
+
+  const wU = bilerp('windU');
+  const wV = bilerp('windV');
+  const windSpeed = Math.hypot(wU, wV);
+  const windDeg = ((Math.atan2(-wU, -wV) * 180) / Math.PI + 360) % 360;
+
+  return {
+    tempC: bilerp('tempC'),
+    apparentC: bilerp('apparentC'),
+    windSpeed,
+    windDeg,
+    windU: wU,
+    windV: wV,
+    windGusts: bilerp('windGusts'),
+    pressure: bilerp('pressure'),
+    cloudCover: bilerp('cloudCover'),
+    humidity: bilerp('humidity'),
+  };
+}
+
+function getLayerMetricValue(sample, layer) {
+  if (!sample) return 0;
+  if (layer === 'thermal') return sample.tempC;
+  if (layer === 'wind') return sample.windSpeed;
+  if (layer === 'clouds') return sample.cloudCover;
+  if (layer === 'pressure') return sample.pressure;
+  return 0;
+}
+
+function computeLayerRange(layer, hourIdx) {
+  if (layer === 'clouds') return [0, 100];
+  const g = layerState.grid;
+  if (!g || !g.points.length) {
+    if (layer === 'thermal') return [5, 30];
+    if (layer === 'wind') return [0, 35];
+    if (layer === 'pressure') return [1006, 1022];
+    return [0, 1];
+  }
+
+  const tIdx = Math.max(0, Math.min(g.times.length - 1, hourIdx));
+  const field = layer === 'thermal' ? 'tempC' : layer === 'wind' ? 'windSpeed' : 'pressure';
+  let min = Infinity;
+  let max = -Infinity;
+  for (const pt of g.points) {
+    const val = pt[field][tIdx];
+    if (val < min) min = val;
+    if (val > max) max = val;
+  }
+
+  if (layer === 'wind') {
+    return [0, Math.max(25, Math.ceil(max / 5) * 5)];
+  }
+  if (layer === 'thermal') {
+    const pad = Math.max(2, (6 - (max - min)) / 2);
+    return [Math.floor(min - pad), Math.ceil(max + pad)];
+  }
+  if (layer === 'pressure') {
+    const pad = Math.max(2, (6 - (max - min)) / 2);
+    return [Math.floor(min - pad), Math.ceil(max + pad)];
+  }
+  return [min, max];
+}
+
+function formatLegendBounds(layer, range) {
+  if (layer === 'thermal') return [fmtTemp(range[0]), fmtTemp(range[1])];
+  if (layer === 'wind') return [`${Math.round(range[0])} km/h`, `${Math.round(range[1])} km/h`];
+  if (layer === 'clouds') return ['0% Clear', '100% Cloud'];
+  if (layer === 'pressure') return [`${Math.round(range[0])} hPa`, `${Math.round(range[1])} hPa`];
+  return ['Light', 'Heavy'];
+}
+
+function updateLegend(rangeOverride = null) {
+  const layer = layerState.activeLayer;
+  const meta = LAYER_META[layer] || LAYER_META.thermal;
+  const range = rangeOverride || computeLayerRange(layer, layerState.forecastIndex);
+  const [minText, maxText] = formatLegendBounds(layer, range);
+
+  $$('[data-legend-min]').forEach((el) => { el.textContent = minText; });
+  $$('[data-legend-max]').forEach((el) => { el.textContent = maxText; });
+  $$('[data-legend-bar]').forEach((el) => { el.style.background = meta.gradient; });
+}
+
+function formatLayerReadout(lat, lon, sample) {
+  const coords = formatCoords(lat, lon);
+  if (!sample) return `LENS: ${coords}`;
+  const layer = layerState.activeLayer;
+  if (layer === 'wind') {
+    return `LENS: ${coords} · WIND ${Math.round(sample.windSpeed)} km/h ${dir(sample.windDeg)} · GUSTS ${Math.round(sample.windGusts)} km/h · ${fmtTemp(sample.tempC)}`;
+  }
+  if (layer === 'clouds') {
+    return `LENS: ${coords} · CLOUD ${Math.round(sample.cloudCover)}% · HUMIDITY ${Math.round(sample.humidity)}% · ${fmtTemp(sample.tempC)}`;
+  }
+  if (layer === 'pressure') {
+    return `LENS: ${coords} · ${sample.pressure.toFixed(1)} hPa · WIND ${Math.round(sample.windSpeed)} km/h ${dir(sample.windDeg)} · ${fmtTemp(sample.tempC)}`;
+  }
+  return `LENS: ${coords} · ${fmtTemp(sample.tempC)} (FEELS ${fmtTemp(sample.apparentC)}) · ${Math.round(sample.windSpeed)} km/h ${dir(sample.windDeg)} · ${Math.round(sample.pressure)} hPa`;
+}
+
+function updateCursorReadout() {
+  let lat = state.place?.latitude;
+  let lon = state.place?.longitude;
+  let sample = null;
+
+  if (layerState.hoverLatLng && layerState.grid) {
+    lat = layerState.hoverLatLng.lat;
+    lon = layerState.hoverLatLng.lng;
+    sample = sampleGridAt(lat, lon, layerState.forecastIndex);
+  } else if (layerState.grid && Number.isFinite(lat) && Number.isFinite(lon)) {
+    sample = sampleGridAt(lat, lon, layerState.forecastIndex);
+  } else if (window.__aetherTelemetry) {
+    const t = window.__aetherTelemetry;
+    sample = {
+      tempC: t.tempC,
+      apparentC: t.apparentC ?? t.tempC,
+      windSpeed: t.windSpeed,
+      windDeg: t.windDeg ?? 0,
+      windGusts: t.windGusts ?? t.windSpeed,
+      pressure: t.pressure,
+      cloudCover: t.cloudCover ?? 0,
+      humidity: t.humidity ?? 0,
+    };
+  }
+
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+  const text = formatLayerReadout(lat, lon, sample);
+  $$('[data-cursor-readout]').forEach((el) => { el.textContent = text; });
+}
+
+function ensureCanvasController(mapId, map) {
+  let ctrl = layerState.canvases.get(mapId);
+  if (ctrl) return ctrl;
+
+  const container = map.getContainer();
+  const canvas = document.createElement('canvas');
+  canvas.className = 'weather-field-canvas';
+  container.appendChild(canvas);
+
+  const fieldCanvas = document.createElement('canvas');
+  const trailCanvas = document.createElement('canvas');
+  const particles = Array.from({ length: 220 }, () => ({
+    x: 0,
+    y: 0,
+    age: Math.random() * 80,
+    maxAge: 55 + Math.random() * 45,
+    initialized: false,
+  }));
+
+  ctrl = {
+    mapId,
+    map,
+    canvas,
+    ctx: canvas.getContext('2d'),
+    fieldCanvas,
+    fieldCtx: fieldCanvas.getContext('2d'),
+    trailCanvas,
+    trailCtx: trailCanvas.getContext('2d'),
+    particles,
+    animId: null,
+    cssWidth: 0,
+    cssHeight: 0,
+    dpr: 1,
+    range: [0, 1],
+  };
+  layerState.canvases.set(mapId, ctrl);
+  resizeCanvasController(ctrl);
+  return ctrl;
+}
+
+function resizeCanvasController(ctrl) {
+  const size = ctrl.map.getSize();
+  if (!size || size.x <= 0 || size.y <= 0) return false;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (ctrl.cssWidth === size.x && ctrl.cssHeight === size.y && ctrl.dpr === dpr) return false;
+
+  ctrl.cssWidth = size.x;
+  ctrl.cssHeight = size.y;
+  ctrl.dpr = dpr;
+
+  ctrl.canvas.width = Math.round(size.x * dpr);
+  ctrl.canvas.height = Math.round(size.y * dpr);
+  ctrl.trailCanvas.width = size.x;
+  ctrl.trailCanvas.height = size.y;
+  ctrl.trailCtx.clearRect(0, 0, size.x, size.y);
+  ctrl.particles.forEach((p) => { p.initialized = false; });
+  return true;
+}
+
+function renderFieldBuffer(ctrl) {
+  const layer = layerState.activeLayer;
+  const g = layerState.grid;
+  const w = ctrl.cssWidth;
+  const h = ctrl.cssHeight;
+  if (!g || !w || !h || layer === 'radar') return;
+
+  const fw = Math.max(96, Math.round(w / 4));
+  const fh = Math.max(48, Math.round(h / 4));
+  if (ctrl.fieldCanvas.width !== fw || ctrl.fieldCanvas.height !== fh) {
+    ctrl.fieldCanvas.width = fw;
+    ctrl.fieldCanvas.height = fh;
+  }
+
+  const bounds = ctrl.map.getBounds();
+  const west = bounds.getWest();
+  const east = bounds.getEast();
+  const mercTop = mercY(bounds.getNorth());
+  const mercBot = mercY(bounds.getSouth());
+
+  const range = computeLayerRange(layer, layerState.forecastIndex);
+  ctrl.range = range;
+  const span = range[1] - range[0] || 1;
+  const stops = COLOR_STOPS[layer] || COLOR_STOPS.thermal;
+
+  const img = ctrl.fieldCtx.createImageData(fw, fh);
+  const data = img.data;
+  const vals = new Float32Array(fw * fh);
+  const contourStep = layer === 'pressure' ? 2 : layer === 'thermal' ? 2 : 0;
+
+  for (let py = 0; py < fh; py++) {
+    const lat = mercYToLat(mercTop + ((py + 0.5) / fh) * (mercBot - mercTop));
+    for (let px = 0; px < fw; px++) {
+      const lon = west + ((px + 0.5) / fw) * (east - west);
+      const sample = sampleGridAt(lat, lon, layerState.forecastIndex);
+      const val = getLayerMetricValue(sample, layer);
+      const cellIdx = py * fw + px;
+      vals[cellIdx] = val;
+
+      const t = (val - range[0]) / span;
+      const [r, gr, b, a] = lerpColorStops(t, stops);
+      const offset = cellIdx * 4;
+
+      let isContour = false;
+      if (contourStep > 0 && px > 0 && py > 0) {
+        const band = Math.floor(val / contourStep);
+        if (Math.floor(vals[cellIdx - 1] / contourStep) !== band || Math.floor(vals[cellIdx - fw] / contourStep) !== band) {
+          isContour = true;
+        }
+      }
+
+      if (isContour) {
+        data[offset] = 224;
+        data[offset + 1] = 247;
+        data[offset + 2] = 250;
+        data[offset + 3] = Math.min(200, a + 65);
+      } else {
+        data[offset] = r;
+        data[offset + 1] = gr;
+        data[offset + 2] = b;
+        data[offset + 3] = a;
+      }
+    }
+  }
+  ctrl.fieldCtx.putImageData(img, 0, 0);
+}
+
+function drawStationLabels(ctrl) {
+  const g = layerState.grid;
+  const layer = layerState.activeLayer;
+  if (!g || layer === 'radar') return;
+  const ctx = ctrl.ctx;
+  const tIdx = Math.max(0, Math.min(g.times.length - 1, layerState.forecastIndex));
+
+  ctx.save();
+  ctx.scale(ctrl.dpr, ctrl.dpr);
+  ctx.font = '500 11px "Fira Code", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  let highPt = null;
+  let lowPt = null;
+  if (layer === 'pressure') {
+    for (let r = 0; r < g.rows; r++) {
+      for (let c = 0; c < g.cols; c++) {
+        const pt = g.points[r * g.cols + c];
+        const p = pt.pressure[tIdx];
+        if (!highPt || p > highPt.val) highPt = { r, c, val: p };
+        if (!lowPt || p < lowPt.val) lowPt = { r, c, val: p };
+      }
+    }
+  }
+
+  for (let r = 0; r < g.rows; r += 2) {
+    for (let c = 0; c < g.cols; c += 2) {
+      const pt = g.points[r * g.cols + c];
+      const lat = g.lats[r];
+      const lon = g.lons[c];
+      const pos = ctrl.map.latLngToContainerPoint([lat, lon]);
+      if (pos.x < 36 || pos.x > ctrl.cssWidth - 36 || pos.y < 24 || pos.y > ctrl.cssHeight - 54) continue;
+
+      if (layer === 'wind') {
+        const u = pt.windU[tIdx];
+        const v = pt.windV[tIdx];
+        const spd = Math.hypot(u, v);
+        const angle = Math.atan2(-v, u);
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = spd >= 25 ? '#facc15' : '#8aebff';
+        ctx.fillStyle = spd >= 25 ? '#facc15' : '#8aebff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-10, 0);
+        ctx.lineTo(8, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(11, 0);
+        ctx.lineTo(4, -3.5);
+        ctx.lineTo(4, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        const tag = `${Math.round(spd)}`;
+        ctx.fillStyle = 'rgba(10, 14, 19, 0.72)';
+        ctx.fillRect(pos.x - 13, pos.y + 8, 26, 15);
+        ctx.fillStyle = '#e0e2ea';
+        ctx.fillText(tag, pos.x, pos.y + 15.5);
+      } else {
+        const text = layer === 'thermal'
+          ? fmtTemp(pt.tempC[tIdx])
+          : layer === 'clouds'
+            ? `${Math.round(pt.cloudCover[tIdx])}%`
+            : `${Math.round(pt.pressure[tIdx])}`;
+        const pillW = Math.max(36, text.length * 7 + 12);
+        const rx = pos.x - pillW / 2;
+        const ry = pos.y - 10;
+        const rr = 6;
+        ctx.fillStyle = 'rgba(10, 14, 19, 0.76)';
+        ctx.strokeStyle = 'rgba(138, 235, 255, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(rx, ry, pillW, 20, rr);
+        } else {
+          ctx.moveTo(rx + rr, ry);
+          ctx.arcTo(rx + pillW, ry, rx + pillW, ry + 20, rr);
+          ctx.arcTo(rx + pillW, ry + 20, rx, ry + 20, rr);
+          ctx.arcTo(rx, ry + 20, rx, ry, rr);
+          ctx.arcTo(rx, ry, rx + pillW, ry, rr);
+          ctx.closePath();
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#e0e2ea';
+        ctx.fillText(text, pos.x, pos.y + 0.5);
+      }
+    }
+  }
+
+  if (layer === 'pressure' && highPt && lowPt) {
+    [
+      { badge: 'H', pt: highPt, color: '#fbbf24' },
+      { badge: 'L', pt: lowPt, color: '#818cf8' },
+    ].forEach(({ badge, pt, color }) => {
+      const pos = ctrl.map.latLngToContainerPoint([g.lats[pt.r], g.lons[pt.c]]);
+      if (pos.x < 24 || pos.x > ctrl.cssWidth - 24 || pos.y < 24 || pos.y > ctrl.cssHeight - 54) return;
+      ctx.font = '700 13px "Syne", sans-serif';
+      ctx.fillStyle = color;
+      ctx.fillText(badge, pos.x, pos.y - 18);
+    });
+  }
+
+  if (state.place) {
+    const pin = ctrl.map.latLngToContainerPoint([state.place.latitude, state.place.longitude]);
+    if (pin.x >= 0 && pin.x <= ctrl.cssWidth && pin.y >= 0 && pin.y <= ctrl.cssHeight) {
+      ctx.beginPath();
+      ctx.arc(pin.x, pin.y, 11, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.2)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(pin.x, pin.y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#22d3ee';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+function compositeCanvasLayer(ctrl) {
+  const ctx = ctrl.ctx;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctrl.canvas.width, ctrl.canvas.height);
+
+  if (layerState.activeLayer !== 'radar' && layerState.grid) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(ctrl.fieldCanvas, 0, 0, ctrl.canvas.width, ctrl.canvas.height);
+    if (layerState.activeLayer === 'wind') {
+      ctx.drawImage(ctrl.trailCanvas, 0, 0, ctrl.canvas.width, ctrl.canvas.height);
+    }
+    drawStationLabels(ctrl);
+  }
+  ctx.restore();
+}
+
+function stepWindParticles(ctrl) {
+  if (layerState.activeLayer !== 'wind' || !layerState.grid) {
+    ctrl.animId = null;
+    return;
+  }
+  const modalHidden = ctrl.mapId === 'modal-radar-viewport-map' && $('#radar-overlay-modal')?.hasAttribute('hidden');
+  if (modalHidden) {
+    ctrl.animId = null;
+    return;
+  }
+
+  const w = ctrl.cssWidth;
+  const h = ctrl.cssHeight;
+  if (w > 0 && h > 0) {
+    const tCtx = ctrl.trailCtx;
+    tCtx.save();
+    tCtx.globalCompositeOperation = 'destination-out';
+    tCtx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    tCtx.fillRect(0, 0, w, h);
+    tCtx.restore();
+
+    const bounds = ctrl.map.getBounds();
+    const west = bounds.getWest();
+    const east = bounds.getEast();
+    const mercTop = mercY(bounds.getNorth());
+    const mercBot = mercY(bounds.getSouth());
+    const mercSpan = mercBot - mercTop || 1;
+    const lonSpan = east - west || 1;
+
+    tCtx.lineWidth = 1.65;
+    tCtx.lineCap = 'round';
+
+    for (const p of ctrl.particles) {
+      if (!p.initialized || p.age >= p.maxAge || p.x < 0 || p.x > w || p.y < 0 || p.y > h) {
+        p.x = Math.random() * w;
+        p.y = Math.random() * h;
+        p.age = 0;
+        p.maxAge = 55 + Math.random() * 45;
+        p.initialized = true;
+        continue;
+      }
+
+      const lat = mercYToLat(mercTop + (p.y / h) * mercSpan);
+      const lon = west + (p.x / w) * lonSpan;
+      const sample = sampleGridAt(lat, lon, layerState.forecastIndex);
+      if (!sample) continue;
+
+      const prevX = p.x;
+      const prevY = p.y;
+      const spd = sample.windSpeed;
+      const stepPx = Math.max(0.38, Math.min(3.8, spd * 0.1));
+      const invSpd = spd > 0.05 ? stepPx / spd : 0;
+      p.x += sample.windU * invSpd;
+      p.y -= sample.windV * invSpd;
+      p.age += 1;
+      tCtx.strokeStyle = spd >= 28 ? 'rgba(244, 63, 94, 0.92)'
+        : spd >= 18 ? 'rgba(250, 204, 21, 0.9)'
+        : spd >= 8 ? 'rgba(138, 235, 255, 0.88)'
+        : 'rgba(138, 235, 255, 0.52)';
+      tCtx.beginPath();
+      tCtx.moveTo(prevX, prevY);
+      tCtx.lineTo(p.x, p.y);
+      tCtx.stroke();
+    }
+
+    compositeCanvasLayer(ctrl);
+  }
+
+  ctrl.animId = window.requestAnimationFrame(() => stepWindParticles(ctrl));
+}
+
+function renderCanvasLayer(mapId, clearTrails = false) {
+  const ctrl = layerState.canvases.get(mapId);
+  if (!ctrl) return;
+  resizeCanvasController(ctrl);
+  if (clearTrails) {
+    ctrl.trailCtx.clearRect(0, 0, ctrl.cssWidth, ctrl.cssHeight);
+    ctrl.particles.forEach((p) => { p.initialized = false; });
+  }
+  renderFieldBuffer(ctrl);
+  compositeCanvasLayer(ctrl);
+
+  if (layerState.activeLayer === 'wind' && layerState.grid) {
+    if (!ctrl.animId) {
+      ctrl.animId = window.requestAnimationFrame(() => stepWindParticles(ctrl));
+    }
+  } else if (ctrl.animId) {
+    window.cancelAnimationFrame(ctrl.animId);
+    ctrl.animId = null;
+  }
+}
+
+function renderAllMapLayers(clearTrails = false) {
+  for (const mapId of radarState.maps.keys()) {
+    const map = radarState.maps.get(mapId);
+    ensureCanvasController(mapId, map);
+    renderCanvasLayer(mapId, clearTrails);
+  }
+  updateLegend();
+}
+
+function scheduleGridRefreshForMap(map) {
+  const g = layerState.grid;
+  const bounds = map.getBounds();
+  const center = map.getCenter();
+  const latSpan = Math.max(1.0, (bounds.getNorth() - bounds.getSouth()) * 0.65);
+  const lonSpan = Math.max(1.2, (bounds.getEast() - bounds.getWest()) * 0.65);
+
+  const needsRefresh = !g
+    || bounds.getSouth() < g.minLat - 0.6
+    || bounds.getNorth() > g.maxLat + 0.6
+    || bounds.getWest() < g.minLon - 0.8
+    || bounds.getEast() > g.maxLon + 0.8
+    || latSpan < (g.maxLat - g.minLat) * 0.25
+    || latSpan > (g.maxLat - g.minLat) * 1.45;
+
+  if (!needsRefresh) return;
+  window.clearTimeout(layerState.gridDebounce);
+  layerState.gridDebounce = window.setTimeout(() => {
+    loadRegionalGrid(center.lat, center.lng, latSpan, lonSpan);
+  }, 450);
+}
+
+async function loadRegionalGrid(centerLat, centerLon, latSpan = 2.8, lonSpan = 4.2) {
+  const seq = ++layerState.gridRequestSeq;
+  layerState.gridAbort?.abort();
+  layerState.gridAbort = new AbortController();
+
+  const rows = 5;
+  const cols = 5;
+  const halfLat = Math.min(18, Math.max(0.8, latSpan));
+  const halfLon = Math.min(28, Math.max(1.0, lonSpan));
+  const lats = [];
+  const lons = [];
+  const reqLats = [];
+  const reqLons = [];
+
+  for (let r = 0; r < rows; r++) {
+    const lat = Math.max(-82, Math.min(82, centerLat - halfLat + (r / (rows - 1)) * halfLat * 2));
+    lats.push(Number(lat.toFixed(3)));
+  }
+  for (let c = 0; c < cols; c++) {
+    const lon = Math.max(-179, Math.min(179, centerLon - halfLon + (c / (cols - 1)) * halfLon * 2));
+    lons.push(Number(lon.toFixed(3)));
+  }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      reqLats.push(lats[r]);
+      reqLons.push(lons[c]);
+    }
+  }
+
+  try {
+    const params = new URLSearchParams({
+      latitude: reqLats.join(','),
+      longitude: reqLons.join(','),
+      hourly: 'temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,cloud_cover,relative_humidity_2m',
+      forecast_days: '2',
+      timezone: 'GMT',
+    });
+    const raw = await fetchJsonWithTimeout(
+      `https://api.open-meteo.com/v1/forecast?${params}`,
+      10000,
+      layerState.gridAbort.signal,
+    );
+    if (seq !== layerState.gridRequestSeq) return;
+
+    const list = Array.isArray(raw) ? raw : [raw];
+    if (list.length < rows * cols) return;
+
+    const times = list[0]?.hourly?.time || [];
+    const nowUtcHour = new Date().toISOString().slice(0, 13);
+    let nowIndex = times.findIndex((t) => t.startsWith(nowUtcHour));
+    if (nowIndex < 0) nowIndex = 0;
+
+    const points = list.map((item) => {
+      const h = item.hourly || {};
+      const speed = h.wind_speed_10m || [];
+      const deg = h.wind_direction_10m || [];
+      const windU = [];
+      const windV = [];
+      for (let i = 0; i < speed.length; i++) {
+        const vec = windComponents(Number(speed[i] ?? 0), Number(deg[i] ?? 0));
+        windU.push(vec.u);
+        windV.push(vec.v);
+      }
+      return {
+        tempC: (h.temperature_2m || []).map(Number),
+        apparentC: (h.apparent_temperature || []).map(Number),
+        windSpeed: speed.map(Number),
+        windDeg: deg.map(Number),
+        windU,
+        windV,
+        windGusts: (h.wind_gusts_10m || speed).map(Number),
+        pressure: (h.pressure_msl || []).map(Number),
+        cloudCover: (h.cloud_cover || []).map(Number),
+        humidity: (h.relative_humidity_2m || []).map(Number),
+      };
+    });
+
+    const preserveOffset = layerState.grid ? layerState.forecastIndex - layerState.nowIndex : 0;
+    layerState.nowIndex = nowIndex;
+    layerState.forecastIndex = Math.max(0, Math.min(times.length - 1, nowIndex + preserveOffset));
+    layerState.grid = {
+      lats,
+      lons,
+      rows,
+      cols,
+      times,
+      points,
+      minLat: lats[0],
+      maxLat: lats[rows - 1],
+      minLon: lons[0],
+      maxLon: lons[cols - 1],
+    };
+
+    renderAllMapLayers(true);
+    syncTimelineControls();
+    updateCursorReadout();
+  } catch (error) {
+    if (error?.name === 'AbortError') return;
+  }
+}
+
 function ensureRadarMap(mapId, place) {
   if (!window.L) return null;
   let map = radarState.maps.get(mapId);
   if (!map) {
     const element = document.getElementById(mapId);
     if (!element) return null;
-    map = L.map(element, { center: [place.latitude, place.longitude], zoom: 7, minZoom: 2, maxZoom: 7, zoomControl: true, scrollWheelZoom: false });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 7,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    map = L.map(element, {
+      center: [place.latitude, place.longitude],
+      zoom: 7,
+      minZoom: 3,
+      maxZoom: 11,
+      zoomControl: true,
+      scrollWheelZoom: false,
+    });
+
+    let tileErrors = 0;
+    let esriLoaded = false;
+    const baseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 14,
+      attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
     }).addTo(map);
-    map.attributionControl.addAttribution('<a href="https://www.rainviewer.com/">RainViewer radar</a>');
+    const refLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 14,
+      opacity: 0.9,
+    }).addTo(map);
+    baseLayer.on('tileload', () => { esriLoaded = true; });
+    baseLayer.on('tileerror', () => {
+      tileErrors += 1;
+      if (!esriLoaded && tileErrors > 3) {
+        baseLayer.setUrl('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png');
+        refLayer.setOpacity(0);
+      }
+    });
+
+    map.attributionControl.addAttribution('<a href="https://www.rainviewer.com/">RainViewer</a>');
+    const marker = L.circleMarker([place.latitude, place.longitude], {
+      radius: 6,
+      color: '#8aebff',
+      weight: 2,
+      fillColor: '#22d3ee',
+      fillOpacity: 0.9,
+      interactive: false,
+    }).addTo(map);
+
     radarState.maps.set(mapId, map);
+    radarState.markers.set(mapId, marker);
+    ensureCanvasController(mapId, map);
+
+    map.on('move zoom', () => renderCanvasLayer(mapId, true));
+    map.on('moveend zoomend', () => scheduleGridRefreshForMap(map));
+    map.on('mousemove', (e) => {
+      layerState.hoverLatLng = e.latlng;
+      updateCursorReadout();
+    });
+    map.on('mouseout', () => {
+      layerState.hoverLatLng = null;
+      updateCursorReadout();
+    });
   } else {
     map.setView([place.latitude, place.longitude], map.getZoom(), { animate: false });
+    const marker = radarState.markers.get(mapId);
+    if (marker) marker.setLatLng([place.latitude, place.longitude]);
   }
   return map;
+}
+
+function syncRadarVisibility() {
+  const showRadar = layerState.activeLayer === 'radar';
+  for (const layer of radarState.layers.values()) {
+    layer.setOpacity(showRadar ? 0.82 : 0);
+  }
 }
 
 function displayRadarFrame(index) {
@@ -558,33 +1391,135 @@ function displayRadarFrame(index) {
       layer = L.tileLayer(url, {
         tileSize: 256,
         minZoom: 2,
-        maxZoom: 7,
+        maxZoom: 11,
         maxNativeZoom: 7,
-        opacity: 0.8,
+        opacity: layerState.activeLayer === 'radar' ? 0.82 : 0,
         attribution: '',
       }).addTo(map);
       radarState.layers.set(mapId, layer);
     } else {
       layer.setUrl(url);
+      layer.setOpacity(layerState.activeLayer === 'radar' ? 0.82 : 0);
     }
   }
-  const slider = $('#radar-frame-slider');
-  if (slider) {
-    slider.max = String(radarState.frames.length - 1);
-    slider.value = String(radarState.index);
+  syncTimelineControls();
+}
+
+function syncTimelineControls() {
+  const isRadar = layerState.activeLayer === 'radar';
+  const maxIdx = isRadar
+    ? Math.max(0, radarState.frames.length - 1)
+    : Math.max(0, (layerState.grid?.times.length || 1) - 1);
+  const currentIdx = isRadar ? radarState.index : layerState.forecastIndex;
+
+  $$('[data-layer-slider]').forEach((slider) => {
+    slider.max = String(maxIdx);
+    slider.value = String(Math.min(maxIdx, Math.max(0, currentIdx)));
+  });
+
+  $$('[data-layer-play]').forEach((btn) => {
+    btn.textContent = layerState.playing ? 'Pause' : 'Play';
+    btn.classList.toggle('is-playing', layerState.playing);
+  });
+
+  $$('[data-layer-now]').forEach((btn) => {
+    btn.textContent = isRadar ? 'Latest' : 'Now';
+  });
+
+  let labelText = 'Loading live layers…';
+  let iso = '';
+  if (isRadar) {
+    const frame = radarState.frames[radarState.index];
+    if (frame) {
+      const mins = Math.max(0, Math.round((Date.now() / 1000 - frame.time) / 60));
+      labelText = `${new Date(frame.time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${mins} min ago`;
+      iso = new Date(frame.time * 1000).toISOString();
+    } else {
+      labelText = 'Loading radar frames…';
+    }
+  } else if (layerState.grid?.times.length) {
+    const stamp = layerState.grid.times[layerState.forecastIndex] || layerState.grid.times[0];
+    const dt = new Date(`${stamp}Z`);
+    const tz = state.weather?.timezone;
+    const tzOpt = tz ? { timeZone: tz } : {};
+    const dayStr = dt.toLocaleDateString(undefined, { weekday: 'short', ...tzOpt });
+    const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false, ...tzOpt });
+    const offset = layerState.forecastIndex - layerState.nowIndex;
+    const rel = offset === 0 ? 'Now' : offset > 0 ? `+${offset}h` : `${offset}h`;
+    labelText = `${dayStr} ${timeStr} · ${rel}`;
+    iso = `${stamp}Z`;
   }
-  const time = $('#radar-frame-time');
-  if (time) {
-    const mins = Math.max(0, Math.round((Date.now() / 1000 - frame.time) / 60));
-    time.textContent = `${new Date(frame.time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${mins} min ago`;
-    time.dateTime = new Date(frame.time * 1000).toISOString();
+
+  $$('[data-layer-time]').forEach((el) => {
+    el.textContent = labelText;
+    if (iso) el.dateTime = iso;
+  });
+}
+
+function setForecastStep(index) {
+  const max = Math.max(0, (layerState.grid?.times.length || 1) - 1);
+  layerState.forecastIndex = Math.max(0, Math.min(max, index));
+  renderAllMapLayers(false);
+  syncTimelineControls();
+  updateCursorReadout();
+}
+
+function setLayerPlayback(playing) {
+  layerState.playing = playing;
+  window.clearInterval(layerState.timer);
+  layerState.timer = null;
+
+  if (playing) {
+    const isRadar = layerState.activeLayer === 'radar';
+    const max = isRadar ? radarState.frames.length - 1 : (layerState.grid?.times.length || 1) - 1;
+    if (max < 1) {
+      layerState.playing = false;
+    } else {
+      layerState.timer = window.setInterval(() => {
+        if (layerState.activeLayer === 'radar') {
+          if (radarState.index >= radarState.frames.length - 1) {
+            setLayerPlayback(false);
+            return;
+          }
+          displayRadarFrame(radarState.index + 1);
+        } else {
+          const maxHr = (layerState.grid?.times.length || 1) - 1;
+          if (layerState.forecastIndex >= maxHr) {
+            setLayerPlayback(false);
+            return;
+          }
+          setForecastStep(layerState.forecastIndex + 1);
+        }
+      }, isRadar ? 650 : 500);
+    }
   }
+  syncTimelineControls();
+}
+
+function setActiveMapLayer(layer) {
+  if (!LAYER_META[layer]) return;
+  setLayerPlayback(false);
+  layerState.activeLayer = layer;
+
+  $$('[data-map-layer]').forEach((btn) => {
+    const active = btn.dataset.mapLayer === layer;
+    btn.classList.toggle('bg-dark-primary', active);
+    btn.classList.toggle('text-dark-on-primary', active);
+    btn.classList.toggle('text-dark-on-surface-variant', !active);
+  });
+
+  const sub = $('#map-layer-subtitle');
+  if (sub) sub.textContent = LAYER_META[layer].subtitle;
+
+  syncRadarVisibility();
+  renderAllMapLayers(true);
+  syncTimelineControls();
+  updateCursorReadout();
 }
 
 async function loadRainViewer(place, force = false) {
   if (!window.L) {
-    const time = $('#radar-frame-time');
-    if (time) time.textContent = 'Map library unavailable';
+    $$('[data-layer-time]').forEach((el) => { el.textContent = 'Map library unavailable'; });
     return;
   }
   try {
@@ -605,73 +1540,90 @@ async function loadRainViewer(place, force = false) {
     if (dialog && !dialog.hasAttribute('hidden')) ensureRadarMap('modal-radar-viewport-map', place);
     displayRadarFrame(radarState.index);
   } catch (error) {
-    const time = $('#radar-frame-time');
-    if (time) time.textContent = `Radar unavailable · ${error.message}`;
+    if (layerState.activeLayer === 'radar') {
+      $$('[data-layer-time]').forEach((el) => { el.textContent = `Radar unavailable · ${error.message}`; });
+    }
   }
 }
 
-function highlightRadarMode(activeMode) {
-  $$('[data-radar-mode]').forEach((btn) => {
-    const isActive = btn.dataset.radarMode === activeMode;
-    btn.classList.toggle('bg-dark-primary', isActive);
-    btn.classList.toggle('text-dark-on-primary', isActive);
-    btn.classList.toggle('text-dark-on-surface-variant', !isActive);
-  });
-}
-
-function setRadarPlayback(playing) {
-  radarState.playing = playing;
-  clearInterval(radarState.timer);
-  radarState.timer = null;
-  highlightRadarMode(playing ? 'liquid' : 'thermal');
-  if (!playing || radarState.frames.length < 2) return;
-  radarState.timer = setInterval(() => {
-    if (radarState.index >= radarState.frames.length - 1) {
-      setRadarPlayback(false);
-      return;
-    }
-    displayRadarFrame(radarState.index + 1);
-  }, 700);
-}
-
 function setupRainViewerControls() {
-  highlightRadarMode('precip');
-  $('#radar-frame-slider')?.addEventListener('input', (event) => {
-    setRadarPlayback(false);
-    displayRadarFrame(Number(event.currentTarget.value));
+  $$('[data-map-layer]').forEach((btn) => {
+    btn.addEventListener('click', () => setActiveMapLayer(btn.dataset.mapLayer));
   });
-  $('#radar-back')?.addEventListener('click', () => {
-    setRadarPlayback(false);
-    displayRadarFrame(radarState.index - 1);
-  });
-  $('#radar-forward')?.addEventListener('click', () => {
-    setRadarPlayback(false);
-    displayRadarFrame(radarState.index + 1);
-  });
-  $$('[data-radar-mode="liquid"]').forEach((button) => {
-    button.addEventListener('click', () => setRadarPlayback(!radarState.playing));
-  });
-  $$('[data-radar-mode="thermal"]').forEach((button) => {
-    button.addEventListener('click', () => setRadarPlayback(false));
-  });
-  $$('[data-radar-mode="precip"]').forEach((button) => {
-    button.addEventListener('click', () => {
-      setRadarPlayback(false);
-      highlightRadarMode('precip');
-      displayRadarFrame(radarState.frames.length - 1);
+
+  $$('[data-layer-slider]').forEach((slider) => {
+    slider.addEventListener('input', (event) => {
+      setLayerPlayback(false);
+      const val = Number(event.currentTarget.value);
+      if (layerState.activeLayer === 'radar') {
+        displayRadarFrame(val);
+      } else {
+        setForecastStep(val);
+      }
     });
   });
+
+  $$('[data-layer-back]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setLayerPlayback(false);
+      if (layerState.activeLayer === 'radar') {
+        displayRadarFrame(radarState.index - 1);
+      } else {
+        setForecastStep(layerState.forecastIndex - 1);
+      }
+    });
+  });
+
+  $$('[data-layer-forward]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setLayerPlayback(false);
+      if (layerState.activeLayer === 'radar') {
+        displayRadarFrame(radarState.index + 1);
+      } else {
+        setForecastStep(layerState.forecastIndex + 1);
+      }
+    });
+  });
+
+  $$('[data-layer-play]').forEach((btn) => {
+    btn.addEventListener('click', () => setLayerPlayback(!layerState.playing));
+  });
+
+  $$('[data-layer-now]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setLayerPlayback(false);
+      if (layerState.activeLayer === 'radar') {
+        displayRadarFrame(radarState.frames.length - 1);
+      } else {
+        setForecastStep(layerState.nowIndex);
+      }
+    });
+  });
+
   $('#open-radar-overlay')?.addEventListener('click', () => {
     if (!state.place) return;
     window.setTimeout(() => {
       const map = ensureRadarMap('modal-radar-viewport-map', state.place);
       map?.invalidateSize();
       displayRadarFrame(radarState.index);
+      renderAllMapLayers(true);
+      syncTimelineControls();
     }, 120);
   });
+
+  $('#close-radar-overlay')?.addEventListener('click', () => {
+    const modalCtrl = layerState.canvases.get('modal-radar-viewport-map');
+    if (modalCtrl?.animId) {
+      window.cancelAnimationFrame(modalCtrl.animId);
+      modalCtrl.animId = null;
+    }
+  });
+
   window.setInterval(() => {
     if (state.place) loadRainViewer(state.place, true);
   }, 5 * 60 * 1000);
+
+  setActiveMapLayer('thermal');
 }
 
 async function fetchJsonWithTimeout(url, timeoutMs = 6000, signal = undefined) {
@@ -710,8 +1662,8 @@ async function loadPlace(place, statusNote = '', priority = 5) {
       longitude: place.longitude,
       timezone: 'auto',
       forecast_days: '7',
-      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m',
-      hourly: 'temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,uv_index,visibility,weather_code',
+      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+      hourly: 'temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,uv_index,visibility,weather_code',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,precipitation_sum,uv_index_max',
     });
     const data = await fetchJsonWithTimeout(
@@ -724,6 +1676,21 @@ async function loadPlace(place, statusNote = '', priority = 5) {
     state.place = place;
     state.weather = data;
     renderAll(place, data);
+
+    const inlineMap = ensureRadarMap('inline-radar-viewport-map', place);
+    const modalDialog = $('#radar-overlay-modal');
+    if (modalDialog && !modalDialog.hasAttribute('hidden')) {
+      ensureRadarMap('modal-radar-viewport-map', place);
+    }
+
+    if (inlineMap) {
+      const b = inlineMap.getBounds();
+      const latSpan = Math.max(1.2, (b.getNorth() - b.getSouth()) * 0.65);
+      const lonSpan = Math.max(1.6, (b.getEast() - b.getWest()) * 0.65);
+      loadRegionalGrid(place.latitude, place.longitude, latSpan, lonSpan);
+    } else {
+      loadRegionalGrid(place.latitude, place.longitude);
+    }
     loadRainViewer(place);
 
     try {
@@ -760,10 +1727,11 @@ async function searchPlace(query) {
 }
 
 async function reverseGeocode(latitude, longitude) {
-  const endpoints = [
-    `/api/reverse-geocode?lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,
-    `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`,
-  ];
+  const endpoints = [];
+  if (!IS_STATIC_PAGES) {
+    endpoints.push(`api/reverse-geocode?lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`);
+  }
+  endpoints.push(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`);
   for (const url of endpoints) {
     try {
       const data = await fetchJsonWithTimeout(url, 4000);
@@ -777,8 +1745,9 @@ async function reverseGeocode(latitude, longitude) {
 }
 
 async function getDevicePlace() {
+  if (!IS_LOOPBACK_HOST) return null;
   try {
-    const d = await fetchJsonWithTimeout('/api/device-location', 10500);
+    const d = await fetchJsonWithTimeout('api/device-location', 10500);
     if (!d?.available || !d.name || !Number.isFinite(Number(d.latitude)) || !Number.isFinite(Number(d.longitude))) {
       return null;
     }
@@ -804,30 +1773,34 @@ async function getIpPlace() {
     return { ...result, pinned: false };
   };
 
+  const candidates = [
+    queryProvider(async () => {
+      const d = await fetchJsonWithTimeout('https://get.geojs.io/v1/ip/geo.json', 5000);
+      return {
+        name: dedupLocationName([d.city, d.region, d.country]),
+        latitude: Number(d.latitude),
+        longitude: Number(d.longitude),
+      };
+    }),
+    queryProvider(async () => {
+      const d = await fetchJsonWithTimeout('https://ipwho.is/', 5000);
+      if (d.success === false) throw new Error(d.message || 'IP lookup failed');
+      return {
+        name: dedupLocationName([d.city, d.region, d.country]),
+        latitude: Number(d.latitude),
+        longitude: Number(d.longitude),
+      };
+    }),
+  ];
+  if (!IS_STATIC_PAGES) {
+    candidates.unshift(queryProvider(async () => {
+      const d = await fetchJsonWithTimeout('api/ip-location', 5500);
+      return { name: d.name, latitude: Number(d.latitude), longitude: Number(d.longitude) };
+    }));
+  }
+
   try {
-    return await Promise.any([
-      queryProvider(async () => {
-        const d = await fetchJsonWithTimeout('/api/ip-location', 5500);
-        return { name: d.name, latitude: Number(d.latitude), longitude: Number(d.longitude) };
-      }),
-      queryProvider(async () => {
-        const d = await fetchJsonWithTimeout('https://get.geojs.io/v1/ip/geo.json', 5000);
-        return {
-          name: dedupLocationName([d.city, d.region, d.country]),
-          latitude: Number(d.latitude),
-          longitude: Number(d.longitude),
-        };
-      }),
-      queryProvider(async () => {
-        const d = await fetchJsonWithTimeout('https://ipwho.is/', 5000);
-        if (d.success === false) throw new Error(d.message || 'IP lookup failed');
-        return {
-          name: dedupLocationName([d.city, d.region, d.country]),
-          latitude: Number(d.latitude),
-          longitude: Number(d.longitude),
-        };
-      }),
-    ]);
+    return await Promise.any(candidates);
   } catch {
     throw new Error('Approximate location unavailable');
   }
@@ -1120,8 +2093,119 @@ async function detectAndLoadInitialPlace() {
   await detectCurrentPlace(false);
 }
 
+function setupDemoQr() {
+  const modal = $('#qr-demo-modal');
+  const openBtn = $('#open-qr-demo');
+  const closeBtn = $('#close-qr-demo');
+  const canvas = $('#qr-demo-canvas');
+  const urlInput = $('#qr-demo-url');
+  const hint = $('#qr-demo-hint');
+  const copyBtn = $('#copy-qr-url');
+  const downloadBtn = $('#download-qr-png');
+  const presetBtns = $$('[data-qr-preset]');
+  if (!modal || !openBtn || !canvas || !urlInput) return;
+
+  const presets = {
+    lan: window.location.href,
+    pages: GITHUB_PAGES_URL,
+    current: window.location.href,
+  };
+
+  const setPresetChip = (activeKey) => {
+    presetBtns.forEach((btn) => {
+      const active = btn.dataset.qrPreset === activeKey;
+      btn.classList.toggle('bg-dark-primary', active);
+      btn.classList.toggle('text-dark-on-primary', active);
+      btn.classList.toggle('bg-dark-surface-container', !active);
+      btn.classList.toggle('text-dark-on-surface', !active);
+      btn.classList.toggle('border', !active);
+      btn.classList.toggle('border-dark-outline-variant', !active);
+    });
+  };
+
+  const drawQr = (url) => {
+    const clean = (url || '').trim();
+    if (!clean) return;
+    try {
+      renderQrToCanvas(canvas, clean, { size: 240, quiet: 4 });
+      if (hint) {
+        if (/^http:\/\/(localhost|127\.0\.0\.1)/i.test(clean)) {
+          hint.textContent = 'Note: localhost only opens on this computer. Switch to Same Wi-Fi Demo or GitHub Pages for phones.';
+        } else if (clean.startsWith('http://')) {
+          hint.textContent = 'Scan from any phone connected to the same Wi-Fi network.';
+        } else {
+          hint.textContent = 'Scan from any phone or device to open the live demo.';
+        }
+      }
+    } catch (err) {
+      if (hint) hint.textContent = err.message;
+    }
+  };
+
+  const loadDemoInfo = async () => {
+    if (!IS_STATIC_PAGES) {
+      try {
+        const info = await fetchJsonWithTimeout('api/demo-info', 2500);
+        if (info?.networkUrl) presets.lan = info.networkUrl;
+        if (info?.githubPagesUrl) presets.pages = info.githubPagesUrl;
+      } catch {
+        // Keep current origin as default.
+      }
+    }
+    const defaultPreset = IS_STATIC_PAGES ? 'current' : (presets.lan !== window.location.href ? 'lan' : 'pages');
+    setPresetChip(defaultPreset);
+    urlInput.value = presets[defaultPreset];
+    drawQr(urlInput.value);
+  };
+
+  openBtn.addEventListener('click', () => {
+    modal.removeAttribute('hidden');
+    loadDemoInfo();
+  });
+
+  closeBtn?.addEventListener('click', () => modal.setAttribute('hidden', ''));
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.setAttribute('hidden', '');
+  });
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.qrPreset;
+      setPresetChip(key);
+      urlInput.value = presets[key] || window.location.href;
+      drawQr(urlInput.value);
+    });
+  });
+
+  urlInput.addEventListener('input', () => {
+    setPresetChip(null);
+    drawQr(urlInput.value);
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(urlInput.value.trim());
+      const label = copyBtn.querySelector('span:last-child');
+      if (label) {
+        label.textContent = 'Copied!';
+        window.setTimeout(() => { label.textContent = 'Copy URL'; }, 1600);
+      }
+    } catch {
+      urlInput.select();
+    }
+  });
+
+  downloadBtn?.addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = 'aether-live-demo-qr.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
 setupLocation();
 setupUnits();
 setupAssistant();
 setupRainViewerControls();
+setupDemoQr();
 detectAndLoadInitialPlace();

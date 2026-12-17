@@ -298,15 +298,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 #location-form button:hover{border-color:#8aebff;color:#8aebff}
 @media(max-width:720px){header.build-module{align-items:flex-start}header.build-module>div:last-child{width:100%;flex-wrap:wrap}#location-form{flex:1}#location-input{width:100%;min-width:80px}}
 </style><link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/><style>
-.radar-viewport{position:relative;overflow:hidden}
+.radar-viewport{position:relative;overflow:hidden;cursor:crosshair}
 .rainviewer-map{position:absolute;inset:0;z-index:1;background:#101419}
 .rainviewer-map .leaflet-container{width:100%;height:100%;background:#101419;font:12px Lato,sans-serif}
-.rainviewer-map .leaflet-control-attribution{font-size:10px}
-.radar-frame-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;color:#bbc9cd;font:12px 'Fira Code',monospace}
-.radar-frame-controls button{border:1px solid #3c494c;background:#1c2025;color:#e0e2ea;border-radius:7px;padding:7px 10px;cursor:pointer}
+.rainviewer-map .leaflet-control-attribution{font-size:10px;background:rgba(10,14,19,0.78)!important;color:#bbc9cd!important}
+.rainviewer-map .leaflet-control-attribution a{color:#8aebff!important}
+.weather-field-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:450}
+.radar-frame-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#bbc9cd;font:12px 'Fira Code',monospace}
+.radar-frame-controls button{border:1px solid #3c494c;background:#1c2025;color:#e0e2ea;border-radius:7px;padding:6px 10px;cursor:pointer;transition:border-color 150ms,color 150ms,background-color 150ms}
 .radar-frame-controls button:hover{border-color:#8aebff;color:#8aebff}
+.radar-frame-controls button.is-playing{background:#8aebff;color:#00363e;border-color:#8aebff;font-weight:700}
 .radar-frame-controls input{flex:1;min-width:140px;accent-color:#8aebff}
-.radar-source{color:#bbc9cd;font:11px 'Fira Code',monospace;margin-top:7px}
+.radar-source{color:#bbc9cd;font:11px 'Fira Code',monospace;margin-top:4px}
 .radar-source a{color:#8aebff;text-decoration:underline}
 </style></head>
 <body class="bg-dark-surface text-dark-on-surface font-body min-h-screen antialiased">
@@ -359,6 +362,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <!-- Unit Toggle Button (from components/button.html) -->
 <button class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" id="unit-toggle" type="button">
 <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm" id="unit-toggle-label">°F / °C</span>
+</button>
+<!-- Live Demo QR Button -->
+<button aria-label="Open Live Demo QR code" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:border-dark-primary hover:text-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary" id="open-qr-demo" title="Show Live Demo QR Code" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">qr_code_2</span>
+<span data-design-text-token="label-lg">Demo QR</span>
 </button>
 <!-- Replay Agent Build Button (from components/button.html) -->
 <button class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" id="replay-build-btn" type="button">
@@ -886,60 +894,71 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </div>
 </div>
 </section>
-<!-- Row 2.5: Weather Radar Map Overlay & Thermal Liquid Cursor Reveal Window -->
+<!-- Row 2.5: Atmospheric Map Layers & Weather Radar -->
 <section class="build-module is-built flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant" data-build-step="4">
 <div class="flex flex-wrap items-center justify-between gap-gutter-md">
 <div class="flex flex-col gap-gutter-xs">
-<div class="flex items-center gap-gutter-sm">
-<h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Weather Radar</h2>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Atmospheric Layers &amp; Radar</h2>
 <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant tabular-nums weather-radar-location" data-design-text-token="mono-sm">
               LOCATING…
             </span>
 </div>
-<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">RainViewer precipitation radar from the last two hours. Scrub the timeline or play the available frames.</p>
+<p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm" id="map-layer-subtitle">Live Open-Meteo surface thermal gradient — hover anywhere on the map to inspect local conditions.</p>
 </div>
 <div class="flex flex-wrap items-center gap-gutter-sm">
-<!-- Radar Mode Chips -->
-<div aria-label="Radar overlay mode" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant" role="group">
-<button aria-label="Play radar frames" class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change" data-radar-mode="liquid" type="button">
-<span data-design-text-token="label-sm">Play</span>
+<!-- Atmospheric Layer Mode Chips -->
+<div aria-label="Atmospheric map layer" class="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant" role="group">
+<button aria-label="Thermal surface temperature layer" class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change" data-map-layer="thermal" type="button">
+<span data-design-text-token="label-sm">Thermal</span>
 </button>
-<button aria-label="Pause radar animation" class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-radar-mode="thermal" type="button">
-<span data-design-text-token="label-sm">Pause</span>
+<button aria-label="Wind speed and direction streamlines" class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-map-layer="wind" type="button">
+<span data-design-text-token="label-sm">Wind</span>
 </button>
-<button aria-label="Show latest radar frame" class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-radar-mode="precip" type="button">
-<span data-design-text-token="label-sm">Latest</span>
+<button aria-label="RainViewer precipitation radar" class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-map-layer="radar" type="button">
+<span data-design-text-token="label-sm">Precip Radar</span>
+</button>
+<button aria-label="Cloud cover layer" class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-map-layer="clouds" type="button">
+<span data-design-text-token="label-sm">Clouds</span>
+</button>
+<button aria-label="Sea-level pressure contours" class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-map-layer="pressure" type="button">
+<span data-design-text-token="label-sm">Pressure</span>
 </button>
 </div>
 <!-- Open Full Radar Overlay Button -->
 <button class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" id="open-radar-overlay" type="button">
 <span aria-hidden="true" class="material-symbols-outlined text-body-md">open_in_full</span>
-<span data-design-text-token="label-sm">Radar Overlay</span>
+<span data-design-text-token="label-sm">Expand Map</span>
 </button>
 </div>
 </div>
-<!-- Interactive Radar Map Window -->
-<div aria-label="Radar timeline" class="radar-frame-controls"><button aria-label="Previous radar frame" id="radar-back" type="button">◀</button><input aria-label="Radar time" id="radar-frame-slider" max="0" min="0" type="range" value="0"/><button aria-label="Next radar frame" id="radar-forward" type="button">▶</button><time id="radar-frame-time">Loading radar…</time></div><div class="radar-viewport w-full h-[320px] rounded-lg border border-dark-outline-variant bg-dark-surface-container" id="inline-radar-viewport"><div aria-label="Interactive RainViewer weather radar map" class="rainviewer-map" id="inline-radar-viewport-map" role="application"></div>
-<!-- Base Topographic Map -->
-<!-- Thermal Infrared Layer (Liquid Cursor Reveal) -->
-<!-- Subtle Radar Range Rings & Grid Overlay -->
-<!-- Precip Grid Overlay (toggled by Precip Grid mode) -->
-<div class="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-state-change" id="precip-grid-overlay" style="background-image:none;"></div>
+<!-- Interactive Map Timeline & Viewport -->
+<div aria-label="Atmospheric timeline" class="radar-frame-controls">
+<button aria-label="Previous time step" data-layer-back type="button">◀</button>
+<input aria-label="Forecast or radar time" data-layer-slider max="0" min="0" type="range" value="0"/>
+<button aria-label="Next time step" data-layer-forward type="button">▶</button>
+<button aria-label="Play or pause timeline" data-layer-play type="button">Play</button>
+<button aria-label="Jump to current frame" data-layer-now type="button">Now</button>
+<time data-layer-time id="radar-frame-time">Loading live layers…</time>
+</div>
+<div class="radar-viewport w-full h-[360px] rounded-lg border border-dark-outline-variant bg-dark-surface-container" id="inline-radar-viewport">
+<div aria-label="Interactive atmospheric weather map" class="rainviewer-map" id="inline-radar-viewport-map" role="application"></div>
 <!-- Location Marker Pill -->
-<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-lowest/90 text-dark-on-surface border border-dark-on-surface/30 shadow-sm z-[400]">
+<div class="absolute top-gutter-md right-gutter-md pointer-events-none flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-lowest/90 text-dark-on-surface border border-dark-on-surface/30 shadow-sm z-[400]">
 <span aria-hidden="true" class="material-symbols-outlined text-body-sm text-dark-secondary">my_location</span>
 <span class="font-mono text-mono-sm tabular-nums weather-radar-location" data-design-text-token="mono-sm">Locating…</span>
 </div>
 <!-- Bottom Telemetry Bar inside Map -->
-<div class="absolute inset-x-gutter-md bottom-gutter-md pointer-events-none flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs rounded-md bg-dark-surface-container-lowest/85 text-dark-on-surface z-[400]">
-<span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm" id="radar-cursor-readout">LENS: MOVE CURSOR OVER RADAR</span>
+<div class="absolute inset-x-gutter-md bottom-gutter-md pointer-events-none flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs rounded-md bg-dark-surface-container-lowest/90 border border-dark-outline-variant/70 text-dark-on-surface z-[400]">
+<span class="font-mono text-mono-sm tabular-nums" data-cursor-readout data-design-text-token="mono-sm" id="radar-cursor-readout">LENS: MOVE CURSOR OVER MAP</span>
 <div class="flex items-center gap-gutter-sm font-mono text-mono-sm tabular-nums">
-<span>38°F</span>
-<span class="w-24 h-2 rounded-full" style="background: linear-gradient(90deg, #0E7490 0%, #D97706 55%, #E11D48 100%);"></span>
-<span>68°F</span>
+<span data-legend-min>--</span>
+<span class="w-24 h-2 rounded-full" data-legend-bar style="background: linear-gradient(90deg, #0ea5e9 0%, #14b8a6 28%, #eab308 55%, #f97316 78%, #ef4444 100%);"></span>
+<span data-legend-max>--</span>
 </div>
 </div>
-</div><p class="radar-source">Radar data by <a href="https://www.rainviewer.com/" rel="noopener noreferrer" target="_blank">RainViewer</a> · Map © OpenStreetMap</p>
+</div>
+<p class="radar-source">Thermal, wind, cloud &amp; pressure fields by <a href="https://open-meteo.com/" rel="noopener noreferrer" target="_blank">Open-Meteo</a> · Radar by <a href="https://www.rainviewer.com/" rel="noopener noreferrer" target="_blank">RainViewer</a> · Basemap &copy; Esri &amp; OpenStreetMap</p>
 </section>
 <!-- Row 3: 4-Metric Telemetry Strip -->
 <section class="build-module is-built grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-stretch gap-gutter-md" data-build-step="4">
@@ -1054,24 +1073,90 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </div>
 </section>
 </div>
-<!-- Full Weather Radar Map Overlay Modal -->
+<!-- Full Atmospheric Map Overlay Modal -->
 <div aria-labelledby="radar-modal-title" aria-modal="true" class="fixed inset-0 z-50 bg-dark-surface-container-lowest/80 flex items-center justify-center p-gutter-lg" hidden="" id="radar-overlay-modal" role="dialog">
-<div class="w-full max-w-[1080px] rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
-<div class="flex items-center justify-between gap-gutter-md">
+<div class="w-full max-w-[1140px] rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
 <div class="flex items-center gap-gutter-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-title-md text-dark-primary">radar</span>
-<h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md" id="radar-modal-title">Weather Radar Map Overlay</h2>
+<h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md" id="radar-modal-title">Atmospheric Map Overlay</h2>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<div aria-label="Full map atmospheric layer" class="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant" role="group">
+<button class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change" data-map-layer="thermal" type="button">Thermal</button>
+<button class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-map-layer="wind" type="button">Wind</button>
+<button class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-map-layer="radar" type="button">Precip Radar</button>
+<button class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-map-layer="clouds" type="button">Clouds</button>
+<button class="px-gutter-md py-gutter-xs rounded-full text-dark-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-dark-on-surface" data-map-layer="pressure" type="button">Pressure</button>
 </div>
 <button aria-label="Close radar overlay" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" id="close-radar-overlay" type="button">
 <span aria-hidden="true" class="material-symbols-outlined text-title-md">close</span>
 </button>
 </div>
-<div class="radar-viewport w-full h-[460px] rounded-lg border border-dark-outline-variant bg-dark-surface-container" id="modal-radar-viewport"><div aria-label="Interactive RainViewer weather radar map" class="rainviewer-map" id="modal-radar-viewport-map" role="application"></div>
-<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-lowest/90 text-dark-on-surface border border-dark-on-surface/30 z-[400]">
+</div>
+<div aria-label="Full map timeline" class="radar-frame-controls">
+<button aria-label="Previous time step" data-layer-back type="button">◀</button>
+<input aria-label="Forecast or radar time" data-layer-slider max="0" min="0" type="range" value="0"/>
+<button aria-label="Next time step" data-layer-forward type="button">▶</button>
+<button aria-label="Play or pause timeline" data-layer-play type="button">Play</button>
+<button aria-label="Jump to current frame" data-layer-now type="button">Now</button>
+<time data-layer-time>Loading live layers…</time>
+</div>
+<div class="radar-viewport w-full h-[460px] rounded-lg border border-dark-outline-variant bg-dark-surface-container" id="modal-radar-viewport">
+<div aria-label="Interactive atmospheric weather map" class="rainviewer-map" id="modal-radar-viewport-map" role="application"></div>
+<div class="absolute top-gutter-md right-gutter-md pointer-events-none flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-lowest/90 text-dark-on-surface border border-dark-on-surface/30 z-[400]">
 <span aria-hidden="true" class="material-symbols-outlined text-body-sm text-dark-secondary">my_location</span>
 <span class="font-mono text-mono-sm tabular-nums weather-radar-location" data-design-text-token="mono-sm">Locating…</span>
 </div>
-</div><p class="radar-source">Radar data by <a href="https://www.rainviewer.com/" rel="noopener noreferrer" target="_blank">RainViewer</a> · Map © OpenStreetMap</p>
+<div class="absolute inset-x-gutter-md bottom-gutter-md pointer-events-none flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-xs rounded-md bg-dark-surface-container-lowest/90 border border-dark-outline-variant/70 text-dark-on-surface z-[400]">
+<span class="font-mono text-mono-sm tabular-nums" data-cursor-readout data-design-text-token="mono-sm">LENS: MOVE CURSOR OVER MAP</span>
+<div class="flex items-center gap-gutter-sm font-mono text-mono-sm tabular-nums">
+<span data-legend-min>--</span>
+<span class="w-24 h-2 rounded-full" data-legend-bar style="background: linear-gradient(90deg, #0ea5e9 0%, #14b8a6 28%, #eab308 55%, #f97316 78%, #ef4444 100%);"></span>
+<span data-legend-max>--</span>
+</div>
+</div>
+</div>
+<p class="radar-source">Thermal, wind, cloud &amp; pressure fields by <a href="https://open-meteo.com/" rel="noopener noreferrer" target="_blank">Open-Meteo</a> · Radar by <a href="https://www.rainviewer.com/" rel="noopener noreferrer" target="_blank">RainViewer</a> · Basemap &copy; Esri &amp; OpenStreetMap</p>
+</div>
+</div>
+<!-- Live Demo QR Code Modal -->
+<div aria-labelledby="qr-modal-title" aria-modal="true" class="fixed inset-0 z-50 bg-dark-surface-container-lowest/85 flex items-center justify-center p-gutter-lg" hidden="" id="qr-demo-modal" role="dialog">
+<div class="w-full max-w-[480px] rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+<div class="flex items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md text-dark-primary">qr_code_2</span>
+<h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md" id="qr-modal-title">Live Demo QR Code</h2>
+</div>
+<button aria-label="Close QR modal" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-low" id="close-qr-demo" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">close</span>
+</button>
+</div>
+<div aria-label="Demo URL target" class="flex flex-wrap items-center gap-gutter-xs" role="group">
+<button class="px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors duration-state-change" data-qr-preset="lan" type="button">Same Wi-Fi Demo</button>
+<button class="px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm transition-colors duration-state-change hover:border-dark-primary" data-qr-preset="pages" type="button">GitHub Pages</button>
+<button class="px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm transition-colors duration-state-change hover:border-dark-primary" data-qr-preset="current" type="button">Current URL</button>
+</div>
+<div class="flex flex-col items-center gap-gutter-sm p-gutter-md rounded-lg bg-dark-surface-container-low border border-dark-outline-variant">
+<div class="p-3 rounded-lg bg-white shadow-sm">
+<canvas aria-label="Scannable QR code for live demo" class="block w-[240px] h-[240px]" id="qr-demo-canvas"></canvas>
+</div>
+<p class="font-body text-body-sm text-dark-on-surface-variant text-center" id="qr-demo-hint">Scan on your phone to open the live dashboard.</p>
+</div>
+<div class="flex flex-col gap-gutter-xs">
+<label class="font-mono text-mono-sm text-dark-on-surface-variant" for="qr-demo-url">TARGET DEMO URL (EDITABLE FOR TUNNEL / CUSTOM HOST)</label>
+<input class="w-full px-gutter-md py-gutter-sm rounded-md bg-dark-surface-container-lowest text-dark-on-surface border border-dark-outline-variant font-mono text-mono-sm focus:outline-none focus:border-dark-primary" id="qr-demo-url" spellcheck="false" type="url"/>
+</div>
+<div class="flex flex-wrap items-center justify-end gap-gutter-sm">
+<button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm hover:border-dark-primary" id="copy-qr-url" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">content_copy</span>
+<span>Copy URL</span>
+</button>
+<button class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-dark-primary text-dark-on-primary font-label text-label-sm hover:bg-dark-primary-container" id="download-qr-png" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">download</span>
+<span>Download QR PNG</span>
+</button>
+</div>
 </div>
 </div>
 <script>
@@ -1126,58 +1211,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         });
       });
 
-      // 2. Liquid Radar Lens Readout
-      function attachLiquidLens(viewportEl, readoutEl) {
-        if (!viewportEl) return;
-        let targetX = 50;
-        let targetY = 50;
-        let currentX = 50;
-        let currentY = 50;
-        let targetR = 135;
-        let currentR = 135;
-
-        function tick(now) {
-          currentX += (targetX - currentX) * 0.14;
-          currentY += (targetY - currentY) * 0.14;
-          currentR += (targetR - currentR) * 0.12;
-          const wobble = Math.sin(now * 0.005) * 8;
-          viewportEl.style.setProperty('--mx', `${currentX.toFixed(2)}%`);
-          viewportEl.style.setProperty('--my', `${currentY.toFixed(2)}%`);
-          viewportEl.style.setProperty('--mr', `${(currentR + wobble).toFixed(1)}px`);
-          requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
-
-        viewportEl.addEventListener('mousemove', (e) => {
-          const rect = viewportEl.getBoundingClientRect();
-          targetX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-          targetY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-          targetR = 165;
-          const live = window.__aetherTelemetry;
-          if (readoutEl && live) {
-            const lat = (live.latitude + (50 - targetY) * 0.004).toFixed(2);
-            const lon = (live.longitude + (targetX - 50) * 0.006).toFixed(2);
-            const latStr = `${Math.abs(Number(lat)).toFixed(2)}°${Number(lat) >= 0 ? 'N' : 'S'}`;
-            const lonStr = `${Math.abs(Number(lon)).toFixed(2)}°${Number(lon) >= 0 ? 'E' : 'W'}`;
-            const tempStr = live.celsius ? `${Math.round(live.tempC)}°C` : `${Math.round(live.tempC * 9 / 5 + 32)}°F`;
-            readoutEl.textContent = `LENS: ${latStr} ${lonStr} · SURFACE ${tempStr} · ${Math.round(live.pressure)} hPa`;
-          }
-        });
-
-        viewportEl.addEventListener('mouseleave', () => {
-          targetX = 50;
-          targetY = 50;
-          targetR = 135;
-        });
-      }
-
-      const inlineRadar = document.getElementById('inline-radar-viewport');
-      const modalRadar = document.getElementById('modal-radar-viewport');
-      const radarReadout = document.getElementById('radar-cursor-readout');
-      attachLiquidLens(inlineRadar, radarReadout);
-      attachLiquidLens(modalRadar, null);
-
-      // Full Radar Overlay Modal open/close
+      // 2. Full Atmospheric Overlay Modal open/close
       const radarModal = document.getElementById('radar-overlay-modal');
       const openRadarBtn = document.getElementById('open-radar-overlay');
       const closeRadarBtn = document.getElementById('close-radar-overlay');
@@ -1185,6 +1219,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       closeRadarBtn.addEventListener('click', () => radarModal.setAttribute('hidden', ''));
       radarModal.addEventListener('click', (e) => {
         if (e.target === radarModal) radarModal.setAttribute('hidden', '');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!radarModal.hasAttribute('hidden')) radarModal.setAttribute('hidden', '');
+          const qrModal = document.getElementById('qr-demo-modal');
+          if (qrModal && !qrModal.hasAttribute('hidden')) qrModal.setAttribute('hidden', '');
+        }
       });
 
       // 3. Agentic Cursor Swarm Construction Effect
@@ -1293,4 +1334,4 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     })();
   </script>
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script defer src="/app.js?v=5"></script></body></html>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script type="module" src="app.js?v=7"></script></body></html>

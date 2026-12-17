@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { setDefaultResultOrder } from 'node:dns';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { networkInterfaces } from 'node:os';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -53,6 +54,21 @@ function dedupName(parts) {
 
 function isLoopbackAddress(remoteAddress = '') {
   return remoteAddress === '127.0.0.1' || remoteAddress === '::1' || remoteAddress === '::ffff:127.0.0.1';
+}
+
+function getNetworkAddresses() {
+  const nets = networkInterfaces();
+  const preferred = [];
+  const fallback = [];
+  for (const [name, addrs] of Object.entries(nets)) {
+    const isVirtual = /vEthernet|WSL|Hyper-V|Docker|VirtualBox|VMware|Loopback/i.test(name);
+    for (const addr of addrs || []) {
+      if (addr.family !== 'IPv4' || addr.internal) continue;
+      if (addr.address.startsWith('169.254.')) continue;
+      (isVirtual ? fallback : preferred).push({ name, address: addr.address });
+    }
+  }
+  return preferred.length ? preferred : fallback;
 }
 
 function sendJson(res, status, payload) {
@@ -184,6 +200,21 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const pathname = decodeURIComponent(url.pathname);
 
+    if (pathname === '/api/demo-info') {
+      const address = server.address();
+      const activePort = address && typeof address === 'object' ? address.port : port;
+      const lanIps = getNetworkAddresses();
+      const networkUrls = lanIps.map((item) => `http://${item.address}:${activePort}`);
+      sendJson(res, 200, {
+        port: activePort,
+        localUrl: `http://localhost:${activePort}`,
+        networkUrl: networkUrls[0] || null,
+        networkUrls,
+        githubPagesUrl: 'https://hanamdeo.github.io/Mausam/',
+      });
+      return;
+    }
+
     if (pathname === '/api/device-location') {
       if (!isLoopbackAddress(req.socket.remoteAddress)) {
         sendJson(res, 200, { available: false });
@@ -243,6 +274,10 @@ const server = createServer(async (req, res) => {
 server.once('listening', () => {
   const address = server.address();
   console.log(`Aether is running at http://localhost:${address.port}`);
+  const lan = getNetworkAddresses()[0];
+  if (lan) {
+    console.log(`Live demo (same Wi-Fi): http://${lan.address}:${address.port}`);
+  }
 });
 
 function listenOnAvailablePort(candidate, attempts = 0) {
