@@ -2143,16 +2143,24 @@ function setupDemoQr() {
   };
 
   const loadDemoInfo = async () => {
+    let hasLan = false;
     if (!IS_STATIC_PAGES) {
       try {
         const info = await fetchJsonWithTimeout('api/demo-info', 2500);
-        if (info?.networkUrl) presets.lan = info.networkUrl;
+        if (info?.publicUrl) presets.current = info.publicUrl;
+        if (info?.networkUrl) {
+          presets.lan = info.networkUrl;
+          hasLan = true;
+        }
         if (info?.githubPagesUrl) presets.pages = info.githubPagesUrl;
       } catch {
         // Keep current origin as default.
       }
     }
-    const defaultPreset = IS_STATIC_PAGES ? 'current' : (presets.lan !== window.location.href ? 'lan' : 'pages');
+    const lanBtn = presetBtns.find((btn) => btn.dataset.qrPreset === 'lan');
+    if (lanBtn) lanBtn.hidden = !hasLan;
+
+    const defaultPreset = hasLan ? 'lan' : 'current';
     setPresetChip(defaultPreset);
     urlInput.value = presets[defaultPreset];
     drawQr(urlInput.value);
